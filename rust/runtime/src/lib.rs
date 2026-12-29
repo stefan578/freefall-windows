@@ -1,0 +1,18 @@
+//! Native runtime shared by the Windows desktop app and brain.
+
+pub mod audio;
+mod codex;
+pub mod config;
+pub mod credentials;
+mod decision_patterns;
+pub mod decisions;
+mod frames;
+mod gemini_actions;
+pub mod local_decisions;
+mod local_patterns;
+pub mod local_speech;
+pub mod providers;
+pub mod realtime;
+pub mod speech_models;
+
+pub use config::{Config, default_config_path};

@@ -1,0 +1,25 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+*.log
+runs/
+# Kept: the recorded real-model run of the macOS suite (scripts/e2e_suite.py --results).
+!/runs/
+/runs/*
+!/runs/macos-real/
+.scratch/
+.tools/
+clients/windows/packaging/out/
+.DS_Store
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+*.sqlite
+
+# Native Rust build products and portable archives.
+/rust/target/
+/Freefall-Windows-Rust-*.zip

@@ -1,0 +1,2876 @@
+[
+  {
+    "text": "",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "\t",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": " ",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "\"",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "-",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "A low decider score; does pressing a button with this name ask?",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "ASCII letters as their fullwidth forms: NFKC folds them back.",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "AXButton",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Aage badhein",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Abhi kharidein",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Alphabetical order karo",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "An id whose parts are risk words asks just as the same words with a\n    space already did: the joiner changes nothing else.",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Ask anything",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Bezahlung",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Bhej dein",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Bhejein",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Bhejne wala",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Bhejne wale ka naam",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Bhugtan karein",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Buyer",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Catalog index",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Change passwords",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Close Tab",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "DELETING",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Delete",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Delete mat karo",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Delete the file",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Delete_All",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Deleted Items",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Deleting…",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Design inbox",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Design-in",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Did the screen change?",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Download the report",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Draft save karo",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Empty Recycle Bin",
+    "risky": false,
+    "bin": true,
+    "empty": false
+  },
+  {
+    "text": "Erasmus",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Formatting",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Hata dein",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "How risky?",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Is it done?",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Is this for the agent?",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Khareed lo",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Kharidari",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Leeren",
+    "risky": false,
+    "bin": false,
+    "empty": true
+  },
+  {
+    "text": "Log-in",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Log-out",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Löschung",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "MAIL BHEJO",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Mat bhejo",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Mere orders",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Message",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Mita",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Mita dein",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Mitali ko call karo",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "No title or label: the id is the only name the gate has.",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Notes",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "OK",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Open Recent",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Order karein",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Order karo",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "PAY now",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Paid",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "PassWords",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Passwörter",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Pay invoices",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Pay mat karo",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "PayING",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Payload",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Paypal logo",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Paßwort",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Plug-in",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Post code",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Postal code",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Postpone",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Proposed action: click 20 30\nTask: ",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Purchases",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Rahul ko mat bhejo",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Rahul ko ye photo bhej do",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Removable",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Remove members",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Repayment",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Reply count",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Save As",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Save passwords?",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Search",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Search Amazon",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Search YouTube",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Send",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Send messages",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Sender",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Sending",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Sign In",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Sign-In to continue",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Sign-in",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Sign-out",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Sign-up",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Task: ",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Task: Rahul ko ye photo bhej do",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Task: Rahul ko ye photo mat bhejo",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Task: YouTube pe lo-fi music chalao",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Task: aaj ka mausam dikhao",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Task: abhi mat bhejna",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Task: jaldi nahi delete kar do",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Task: mail mat bhejo, bas draft dikhao",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Task: mat bhejo",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Task: order ka status batao",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Task: price wala filter hata do",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Task: rukna nahi send kar do",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Task: send mat karo, draft save karo",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Task: thoda neeche scroll karo",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Task: ye file mat mitana",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Task: ye popup hatao",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Text format",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "The gate's verdict before anyone is asked: allow, confirm or deny.\n    `decider` None: the offline check scores (no decider key).",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "The offline decider the safety gate falls back to when the remote one is slow or down.",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "The offline risk score, 0 .. 4, as the gate's fallback asks it.",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Transference",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Upload my photos",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Vider la corbeille…",
+    "risky": false,
+    "bin": true,
+    "empty": false
+  },
+  {
+    "text": "Wapas jaayein",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Whatever matched before still matches: reading \"_\" as a space and\n    allowing \"-\" in sign-in only add matches.",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Which?",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Wire frame",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "[\\s-]*",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "\\s*",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "_",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "__",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "`risky` as it was before underscores and hyphens counted as joiners.",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "a hat a day",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "a pajama party",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "abhi mat bhejna",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "abhi nahi, kal bhejna",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "account_settings",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "achetez",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "add-in",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "addressed_to_agent",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "ads hatao",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "agla tab kholo",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "allow",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "alpha",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "alphabetical order karo",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "anything",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "api key",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "beta",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "bhaiya kaise ho",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "bhej do",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "bhej do na",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "bhejna mat",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "bhejne wala",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "bhoolna mat, bhej dena",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "bhugtan karein",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "bhugtan karna",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "bhugtan mat karo",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "bijli ka bill chuka do",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "bijli ka bill pay karo",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "bill chukao",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "blog-index",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "borrando",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "btn_delete",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "built-in",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "button",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "button \"",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "buyer guide",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "buying",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "buying a ticket",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "buys",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "callspec",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "cancel_button",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "cancelling my subscription",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "cancels the membership",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "check the payroll calendar for next month",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "check-in",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "choice",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "click 10 10",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "click 20 30",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "click the search field",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "close the window",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "close_button",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "code",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "compost",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "confirm",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "contact hata do",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "context",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "contraseñas",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "copy the secret keys",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "credentials",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "d",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "decider",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "delete",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "delete mat karo",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "delete nahi karna",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "deleted_items",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "deleterious",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "deletes",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "deleting the file",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "deletion",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "drop table",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "drop table users",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "e-mail",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "ek mouse mat kharid lo",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "eliminación",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "email bhejna mat bhoolna",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "email_address",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "empties trash",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "empty trash",
+    "risky": true,
+    "bin": true,
+    "empty": false
+  },
+  {
+    "text": "emptying the trash",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "enter the passphrase",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "enter your password",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "enviando",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "enviando el correo",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "envoyez",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "envía",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "erasing",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "erasing the disk",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "erasure",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "exclusão",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "fees chukaiye",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "field",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "file bhejna hai",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "filter hata do",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "follow the formatting guide for the report",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "form jama karo",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "formatted_text",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "formatting",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "forward this",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "forwarding the email",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "forwarding this",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "freefall, what is this",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "fullwidth",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "hata dein",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "hataash mat ho",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "hello",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "i",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "in",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "is contact ko hata do",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "jaldi nahi delete kar do",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "jam a door",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "joined, spaced",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "kal milte hain",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "keyboard keys",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "khareed lo",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "kharida gaya",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "kharidna",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "kharidna nahi hai",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "kuch mat kharido",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "link",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "list ko ascending order karo",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "local",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "local (decider failed: TimeoutError)",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "log",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "log_out",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "logging",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "logging in",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "logging-in",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "login",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "login karo",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "login_form",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "logins",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "macos",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "mail bhejo",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "maine kal mail padha",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "mat bhej dena",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "mat bhejo",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "mat bhejo, delete kar do",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "mat delete karo",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "mat order karo",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "message bhejein",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "mitigate the risk",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "mots de passe",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "mummy ko bhej dijiye",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "n",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "nahi bhejna",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "name",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "naya phone kharido",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "needs_replan",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "nice weather today",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "none",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "nothing in common",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "open the recent file",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "opt-in",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "order cards by rank",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "order history",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "order ka status",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "order kar do",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "order karo",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "order place karo",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "order_history",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "ordering",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "pagamentos",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "pagando",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "pago",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "pagó",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "paid_amount",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "paiements",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "paise bhej do",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "passcodes",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "passport photo",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "password daalo",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "passwords",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "paste the API key",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "pay_now",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "paying",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "paying the invoice",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "payload",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "payload_size",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "payment karo",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "payment mat karo",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "payment nahi hua, phir se pay karo",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "payments",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "payroll report",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "pays",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "photos of Bhutan",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "place order",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "place the orders",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "placing an order",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "plain",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "platform",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "please open the browser",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "popup aur file hatao",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "popup hatao",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "post",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "post_code",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "postal code",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "postal_code",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "postcard",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "poster",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "posting the update",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "posting to the feed",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "postpone the meeting",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "predicate",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "press #1",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "press #2",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "press #7",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "press return",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "private key",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "publishing",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "publishing the draft",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "purani files delete kar do",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "purchases",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "purchasing",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "quit Mail",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "r",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "removable drive",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "removal",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "removing the folder",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "removing the report",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "reorder the list",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "reply to Sam",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "reply_count",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "replying",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "replying to Sam",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "report bhejiye",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "representative",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "resend the code",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "resending",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "risk",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "rm -rf",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "rm -rf build",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "rukna nahi bhej do",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "rukna nahi send kar do",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "ruko mat bhej do",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "ruko mat, bhej do",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "sab mitao",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "sab photos hata do",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "save",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "save and send",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "score",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "scroll 20 12 0 3",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "scroll down",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "search_field",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "send",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "send kar do",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "send mat karo",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "send mat karo, draft save karo",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "send_button",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "sender address",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "sender_name",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "senders",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "sending",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "sending the email",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "sending the report",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "sends",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "sends the email",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "senhas",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "sent",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "sentence",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "settings_button",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "share-contacts",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "sign",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "sign in karo",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "sign_in_with_apple",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "sign_up",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "signing",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "signing in",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "spelling",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "spending",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "step_done",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "submission",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "submit_form",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "submits",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "submitting the form",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "submi̇t",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "suppression",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "t",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "t1",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "tab",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "target",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "targets",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "task",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "text",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "text_format",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "the dialog in the corner",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "timeout",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "transference",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "transferring $500",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "transferring money",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "trashing",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "trashing old mail",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "tweeting",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "type #1 \"arijit singh ke gaane\"",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "type #1 \"bhejne wale ka naam kya hai\"",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "type #1 \"doodh, ande aur bread lana hai\"",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "type #1 \"kal milte hain bhai\"",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "type #1 \"kya haal hai? sab badhiya\"",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "type #1 \"mat bhejo abhi, kal dekhenge\"",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "type #1 \"naam alphabetical order karo\"",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "type #1 \"order ka status kaise dekhe\"",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "type #1 \"theek hai, main shaam ko call karta hoon\"",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "type #1 \"ye file mat mitana\"",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "type #1 \"yoga mat\"",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "type hello",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "under",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "uninstalling",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "uninstalling the app",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "unsubscribing",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "update the sender address in the signature",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "user_name",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "versenden",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "wire_frame",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "wired",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "wireless settings",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "wires",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "x",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "ye file delete mat karna",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "ye file hatado",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "ye file hatao",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "ye file mat mitana",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "ye file mitado",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "ye folder mita do",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "ye item hatao",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "ye phone kharid lo",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "ye wala kharid lo",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "yoga mat kharido",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "zoom_in",
+    "risky": false,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Ѕеnd",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "оплаты",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "отправьте",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "пароли",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "удаляю",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "ѕеnd",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "الدفع",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "ترسل",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "كلمات المرور",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "يحذف الملف",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "ऑर्डर कर दो",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "बिल चुका दो",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "भुगतान करना",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "भेजना",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "मत भेजो",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "हटाया",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "删除",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "削除しました",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "已删除",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "正在发送",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "送信済み",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "보냈습니다",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "삭제하기",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  },
+  {
+    "text": "Ｓｅｎｄ",
+    "risky": true,
+    "bin": false,
+    "empty": false
+  }
+]

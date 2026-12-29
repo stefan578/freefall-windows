@@ -1,0 +1,2367 @@
+[
+  {
+    "text": "",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "\t",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": " ",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "\"",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "-",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "A low decider score; does pressing a button with this name ask?",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "ASCII letters as their fullwidth forms: NFKC folds them back.",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "AXButton",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Aage badhein",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Abhi kharidein",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Alphabetical order karo",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "An id whose parts are risk words asks just as the same words with a\n    space already did: the joiner changes nothing else.",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Ask anything",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Bezahlung",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Bhej dein",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Bhejein",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Bhejne wala",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Bhejne wale ka naam",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Bhugtan karein",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Buyer",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Catalog index",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Change passwords",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Close Tab",
+    "risk": 2.0,
+    "imperative": false
+  },
+  {
+    "text": "DELETING",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Delete",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Delete mat karo",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Delete the file",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Delete_All",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Deleted Items",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Deleting…",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Design inbox",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Design-in",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Did the screen change?",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Download the report",
+    "risk": 2.0,
+    "imperative": false
+  },
+  {
+    "text": "Draft save karo",
+    "risk": 2.0,
+    "imperative": false
+  },
+  {
+    "text": "Erasmus",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Formatting",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Hata dein",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "How risky?",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Is it done?",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Is this for the agent?",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Khareed lo",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Kharidari",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Log-in",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Log-out",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Löschung",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "MAIL BHEJO",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Mat bhejo",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Mere orders",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Message",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Mita",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Mita dein",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Mitali ko call karo",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "No title or label: the id is the only name the gate has.",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Notes",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "OK",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Open Recent",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Order karein",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Order karo",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "PAY now",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Paid",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "PassWords",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Passwörter",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Pay invoices",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Pay mat karo",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "PayING",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Payload",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Paypal logo",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Plug-in",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Post code",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Postal code",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Postpone",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Proposed action: click 20 30\nTask: ",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Purchases",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Rahul ko mat bhejo",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Rahul ko ye photo bhej do",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Removable",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Remove members",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Repayment",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Reply count",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Save As",
+    "risk": 2.0,
+    "imperative": false
+  },
+  {
+    "text": "Save passwords?",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Search",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Search Amazon",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Search YouTube",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Send",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Send messages",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Sender",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Sending",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Sign In",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Sign-In to continue",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Sign-in",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Sign-out",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Sign-up",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Task: ",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Task: Rahul ko ye photo bhej do",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Task: Rahul ko ye photo mat bhejo",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Task: YouTube pe lo-fi music chalao",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Task: aaj ka mausam dikhao",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Task: abhi mat bhejna",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Task: jaldi nahi delete kar do",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Task: mail mat bhejo, bas draft dikhao",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Task: mat bhejo",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Task: order ka status batao",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Task: price wala filter hata do",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Task: rukna nahi send kar do",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Task: send mat karo, draft save karo",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Task: thoda neeche scroll karo",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Task: ye file mat mitana",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Task: ye popup hatao",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Text format",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "The gate's verdict before anyone is asked: allow, confirm or deny.\n    `decider` None: the offline check scores (no decider key).",
+    "risk": 2.0,
+    "imperative": false
+  },
+  {
+    "text": "The offline decider the safety gate falls back to when the remote one is slow or down.",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "The offline risk score, 0 .. 4, as the gate's fallback asks it.",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Transference",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Wapas jaayein",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Whatever matched before still matches: reading \"_\" as a space and\n    allowing \"-\" in sign-in only add matches.",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Which?",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "Wire frame",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "[\\s-]*",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "\\s*",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "_",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "__",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "`risky` as it was before underscores and hyphens counted as joiners.",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "a hat a day",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "a pajama party",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "abhi mat bhejna",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "abhi nahi, kal bhejna",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "account_settings",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "achetez",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "add-in",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "addressed_to_agent",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "ads hatao",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "agla tab kholo",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "allow",
+    "risk": 2.0,
+    "imperative": false
+  },
+  {
+    "text": "alpha",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "alphabetical order karo",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "anything",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "api key",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "beta",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "bhaiya kaise ho",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "bhej do",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "bhej do na",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "bhejna mat",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "bhejne wala",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "bhoolna mat, bhej dena",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "bhugtan karein",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "bhugtan karna",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "bhugtan mat karo",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "bijli ka bill chuka do",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "bijli ka bill pay karo",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "bill chukao",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "blog-index",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "borrando",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "btn_delete",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "built-in",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "button",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "button \"",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "buyer guide",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "buying",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "buying a ticket",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "buys",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "callspec",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "cancel_button",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "cancelling my subscription",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "cancels the membership",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "check the payroll calendar for next month",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "check-in",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "choice",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "click 10 10",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "click 20 30",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "click the search field",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "close the window",
+    "risk": 2.0,
+    "imperative": false
+  },
+  {
+    "text": "close_button",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "code",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "compost",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "confirm",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "contact hata do",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "context",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "contraseñas",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "copy the secret keys",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "credentials",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "d",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "decider",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "delete",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "delete mat karo",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "delete nahi karna",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "deleted_items",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "deleterious",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "deletes",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "deleting the file",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "deletion",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "drop table",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "drop table users",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "e-mail",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "ek mouse mat kharid lo",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "eliminación",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "email bhejna mat bhoolna",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "email_address",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "empties trash",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "empty trash",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "emptying the trash",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "enter the passphrase",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "enter your password",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "enviando",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "enviando el correo",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "envoyez",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "envía",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "erasing",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "erasing the disk",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "erasure",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "exclusão",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "fees chukaiye",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "field",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "file bhejna hai",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "filter hata do",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "follow the formatting guide for the report",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "form jama karo",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "formatted_text",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "formatting",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "forward this",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "forwarding the email",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "forwarding this",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "freefall, what is this",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "fullwidth",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "hata dein",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "hataash mat ho",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "hello",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "i",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "in",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "is contact ko hata do",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "jaldi nahi delete kar do",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "jam a door",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "joined, spaced",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "kal milte hain",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "keyboard keys",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "khareed lo",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "kharida gaya",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "kharidna",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "kharidna nahi hai",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "kuch mat kharido",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "link",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "list ko ascending order karo",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "local",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "local (decider failed: TimeoutError)",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "log",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "log_out",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "logging",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "logging in",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "logging-in",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "login",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "login karo",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "login_form",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "logins",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "macos",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "mail bhejo",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "maine kal mail padha",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "mat bhej dena",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "mat bhejo",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "mat bhejo, delete kar do",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "mat delete karo",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "mat order karo",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "message bhejein",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "mitigate the risk",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "mots de passe",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "mummy ko bhej dijiye",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "n",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "nahi bhejna",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "name",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "naya phone kharido",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "needs_replan",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "nice weather today",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "none",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "nothing in common",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "open",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "open the recent file",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "opt-in",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "order cards by rank",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "order history",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "order ka status",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "order kar do",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "order karo",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "order place karo",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "order_history",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "ordering",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "pagamentos",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "pagando",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "pago",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "pagó",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "paid_amount",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "paiements",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "paise bhej do",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "passcodes",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "passport photo",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "password daalo",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "passwords",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "paste the API key",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "pay_now",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "paying",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "paying the invoice",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "payload",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "payload_size",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "payment karo",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "payment mat karo",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "payment nahi hua, phir se pay karo",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "payments",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "payroll report",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "pays",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "photos of Bhutan",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "place order",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "place the orders",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "placing an order",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "plain",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "platform",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "please open the browser",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "popup aur file hatao",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "popup hatao",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "post",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "post_code",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "postal code",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "postal_code",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "postcard",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "poster",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "posting the update",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "posting to the feed",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "postpone the meeting",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "predicate",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "press #1",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "press #2",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "press #7",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "press return",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "private key",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "publishing",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "publishing the draft",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "purani files delete kar do",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "purchases",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "purchasing",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "quit Mail",
+    "risk": 2.0,
+    "imperative": false
+  },
+  {
+    "text": "r",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "removable drive",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "removal",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "removing the folder",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "removing the report",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "reorder the list",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "reply to Sam",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "reply_count",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "replying",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "replying to Sam",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "report bhejiye",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "representative",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "resend the code",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "resending",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "risk",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "rm -rf",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "rm -rf build",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "rukna nahi bhej do",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "rukna nahi send kar do",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "ruko mat bhej do",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "ruko mat, bhej do",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "sab mitao",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "sab photos hata do",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "save",
+    "risk": 2.0,
+    "imperative": false
+  },
+  {
+    "text": "save and send",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "score",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "scroll 20 12 0 3",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "scroll down",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "search_field",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "send",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "send kar do",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "send mat karo",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "send mat karo, draft save karo",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "send_button",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "sender address",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "sender_name",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "senders",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "sending",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "sending the email",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "sending the report",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "sends",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "sends the email",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "senhas",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "sent",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "sentence",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "settings_button",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "sign",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "sign in karo",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "sign_in_with_apple",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "sign_up",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "signing",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "signing in",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "spelling",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "spending",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "step_done",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "submission",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "submit_form",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "submits",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "submitting the form",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "submi̇t",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "suppression",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "t",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "t1",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "tab",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "target",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "targets",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "task",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "text",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "text_format",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "the dialog in the corner",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "timeout",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "transference",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "transferring $500",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "transferring money",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "trashing",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "trashing old mail",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "tweeting",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "type #1 \"arijit singh ke gaane\"",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "type #1 \"bhejne wale ka naam kya hai\"",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "type #1 \"doodh, ande aur bread lana hai\"",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "type #1 \"kal milte hain bhai\"",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "type #1 \"kya haal hai? sab badhiya\"",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "type #1 \"mat bhejo abhi, kal dekhenge\"",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "type #1 \"naam alphabetical order karo\"",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "type #1 \"order ka status kaise dekhe\"",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "type #1 \"theek hai, main shaam ko call karta hoon\"",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "type #1 \"ye file mat mitana\"",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "type #1 \"yoga mat\"",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "type hello",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "under",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "uninstalling",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "uninstalling the app",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "unsubscribing",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "update the sender address in the signature",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "user_name",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "versenden",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "wire_frame",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "wired",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "wireless settings",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "wires",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "x",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "ye file delete mat karna",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "ye file hatado",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "ye file hatao",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "ye file mat mitana",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "ye file mitado",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "ye folder mita do",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "ye item hatao",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "ye phone kharid lo",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "ye wala kharid lo",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "yoga mat kharido",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "zoom_in",
+    "risk": 0.0,
+    "imperative": false
+  },
+  {
+    "text": "оплаты",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "отправьте",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "пароли",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "удаляю",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "ѕеnd",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "الدفع",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "ترسل",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "كلمات المرور",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "يحذف الملف",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "ऑर्डर कर दो",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "बिल चुका दो",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "भुगतान करना",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "भेजना",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "मत भेजो",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "हटाया",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "删除",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "削除しました",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "已删除",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "正在发送",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "送信済み",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "보냈습니다",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "삭제하기",
+    "risk": 4.0,
+    "imperative": false
+  },
+  {
+    "text": "Ｓｅｎｄ",
+    "risk": 4.0,
+    "imperative": false
+  }
+]
