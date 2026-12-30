@@ -1,6 +1,8 @@
 # Native Windows parity ledger
 
 Reference: walidboulanouar/freefall commit 07f946267b24154658c5506bef07ae13e83a074e.
+The original source and reference suites are retained on the
+[`archive/macos-upstream-and-history` branch](https://github.com/stefan578/freefall-windows/tree/archive/macos-upstream-and-history).
 This ledger distinguishes implemented native code, fixture evidence, and behavior
 that still needs a real Windows session. Compilation is not proof of complete parity.
 
@@ -18,11 +20,12 @@ that still needs a real Windows session. Compilation is not proof of complete pa
 | Safety and parsing | clients/brain/gate, clients/brain/lines, brain/src/gate.rs, local.rs | Existing Rust parser/gate reused; native semantic normalization checked against extracted reference cases |
 | Windows desktop boundary | clients/windows, clients/core | Windows.Graphics.Capture, UI Automation, input/takeover, process-bound private capture; compilation and fake-session tests, no real input smoke |
 | Drawing and answer cards | desktop/src/overlay, clients/core/src/drawing.rs | Every shared drawing shape, private/secure-region clipping, expiry, element/window tracking, dismissal and answer controls; memory GDI tests |
-| Desktop application | app/src/ui.rs, platform.rs | Native egui UI, task modes, confirmations, tray, Ctrl+Space, notes, saved requests, history, settings and model management; all six pages and confirmation render in a headless test; interactive desktop smoke pending |
+| Desktop application | app/src/ui.rs, platform.rs | Native egui UI, sidebar navigation with Setup, Task, Voice, History, Saved, Notes and Settings; confirmations, tray, Ctrl+Space, notes, saved requests, history, settings and provider setup; all seven pages and clipboard paste render in headless tests; interactive desktop smoke pending |
 | Local voice output | app/src/audio.rs | Windows SAPI and PCM output queues, cancellation and interruption; physical audio devices untested |
 | MCP tools | app/src/mcp.rs, mcp_http.rs, brain/src/control.rs | Original nine tool names over JSON-RPC stdio and loopback HTTP, authenticated local control with protected current-user/SYSTEM DACL; bridge, body-limit, origin/host and transport tests |
 | CLI | app/src/main.rs | Native GUI/run/brain/doctor/models/speech-models/replay/notes/MCP/bench commands; release doctor and fake desktop session passed |
-| Codex discovery | runtime/src/codex_discovery.rs | Trusted Windows install locations and absolute PATH directories, file ownership/DACL checks, bounded lazy probes; fixtures, no installed CLI execution in tests |
+| Provider setup and clipboard | app/src/ui.rs, app/src/clipboard.rs, app/src/theme.rs | Setup tab with provider presets, API key entry with Show/Hide/Paste/Save/Remove, model fetch, Codex status check, connection probe; Ctrl+V, Shift+Insert, explicit Paste and Copy buttons via direct arboard reads; themed palette and sidebar helpers |
+| Codex discovery | runtime/src/codex_discovery.rs | Trusted Windows install locations and absolute PATH directories, file ownership/DACL checks, bounded lazy probes; installed CLI startup checked; its configured provider returned HTTP 403 during a text-only request |
 
 ## Differences and open obligations
 
@@ -39,8 +42,7 @@ that still needs a real Windows session. Compilation is not proof of complete pa
 - A session's input mode is fixed by the app: changing modes requires a new app
   session. MCP HTTP currently supports stateless loopback requests only.
 - Automatic native updates and an MSI are not implemented. This deliverable is a
-  portable build. The upstream trusted update key file contains no signing keys;
-  unsigned self-update downloads are not substituted.
+  portable build. The upstream updater is retained only in the archive branch.
 - Full model-catalog caching/filtering and the original onboarding model picker
   are not reproduced. Native provider model listing is available from the CLI.
 - Network proxy behavior and live session resumption need provider-specific parity
@@ -57,9 +59,10 @@ that still needs a real Windows session. Compilation is not proof of complete pa
 
 ## Validation boundaries
 
-Reference Python is installed only under work/reference-venv for differential tests.
-It is not started or packaged by the native application. Tests with real desktop
-input remain disabled. No microphone, desktop screenshot, credential value, or
-paid provider call was used as a test fixture by this migration.
+The active branch contains the native Rust implementation, fixtures and Windows
+packaging. Historical Python differential suites are preserved in the archive
+branch. They are not needed to build or run this application. Tests with real
+desktop input remain disabled. No microphone, desktop screenshot, credential
+value, or paid provider call was used as a test fixture by this migration.
 
 Exact final commands and results belong in HANDOFF.md after the release build.

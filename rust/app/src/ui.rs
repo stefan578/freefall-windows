@@ -9,21 +9,167 @@ use freefall_brain::BrainHandle;
 use freefall_desktop_core::{
     CaptureOptions, DesktopCommand, DesktopEvent, DesktopSession, Mode, SessionOptions,
 };
-use freefall_runtime::config::ProviderConfig;
+use freefall_runtime::config::{ProviderConfig, canonical_vendor};
 use freefall_runtime::{Config, credentials, default_config_path};
 use serde_json::Value;
 
 use crate::audio::{PcmPlayer, Recording, Speaker};
 use crate::store::{self, HistoryItem, Routine, Saved};
+use crate::theme;
 
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 enum Tab {
+    Setup,
     Task,
     Voice,
     History,
     Saved,
     Notes,
     Settings,
+}
+
+struct Preset {
+    vendor: &'static str,
+    label: &'static str,
+    blurb: &'static str,
+    model: &'static str,
+}
+
+const PRESETS: &[Preset] = &[
+    Preset {
+        vendor: "codex",
+        label: "Codex CLI (ChatGPT login)",
+        blurb: "Uses the Codex app already signed in on this PC. No API key.",
+        model: "default",
+    },
+    Preset {
+        vendor: "nvidia",
+        label: "NVIDIA",
+        blurb: "Free prototyping tier. Needs an NVIDIA API key.",
+        model: "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    },
+    Preset {
+        vendor: "openai",
+        label: "OpenAI",
+        blurb: "API key from platform.openai.com.",
+        model: "",
+    },
+    Preset {
+        vendor: "anthropic",
+        label: "Anthropic",
+        blurb: "API key from console.anthropic.com.",
+        model: "",
+    },
+    Preset {
+        vendor: "gemini",
+        label: "Google Gemini",
+        blurb: "API key from Google AI Studio.",
+        model: "",
+    },
+    Preset {
+        vendor: "openrouter",
+        label: "OpenRouter",
+        blurb: "One key for many hosted models.",
+        model: "",
+    },
+    Preset {
+        vendor: "deepseek",
+        label: "DeepSeek",
+        blurb: "API key from platform.deepseek.com.",
+        model: "",
+    },
+    Preset {
+        vendor: "ollama",
+        label: "Ollama (local)",
+        blurb: "Runs on this PC at localhost:11434. No key.",
+        model: "",
+    },
+    Preset {
+        vendor: "fake",
+        label: "Offline demo",
+        blurb: "No network and no key. Plans dry-run fixture steps.",
+        model: "demo",
+    },
+];
+
+#[allow(dead_code)]
+fn preset(vendor: &str) -> &'static Preset {
+    PRESETS
+        .iter()
+        .find(|preset| preset.vendor == vendor)
+        .unwrap_or(&PRESETS[PRESETS.len() - 1])
+}
+
+#[allow(dead_code)]
+fn preset_key_url(vendor: &str) -> Option<(&'static str, &'static str)> {
+    match vendor {
+        "nvidia" => Some(("Get an NVIDIA key", "https://build.nvidia.com")),
+        "openai" => Some(("Get an OpenAI key", "https://platform.openai.com/api-keys")),
+        "anthropic" => Some((
+            "Get an Anthropic key",
+            "https://console.anthropic.com/settings/keys",
+        )),
+        "gemini" => Some(("Get a Gemini key", "https://aistudio.google.com/apikey")),
+        "openrouter" => Some(("Get an OpenRouter key", "https://openrouter.ai/keys")),
+        "deepseek" => Some((
+            "Get a DeepSeek key",
+            "https://platform.deepseek.com/api_keys",
+        )),
+        _ => None,
+    }
+}
+
+fn setup_ready(config: &Config) -> bool {
+    let vendor = canonical_vendor(
+        config
+            .provider
+            .split(':')
+            .next()
+            .filter(|name| !name.is_empty())
+            .unwrap_or(""),
+    );
+    match vendor {
+        "" => false,
+        "fake" | "codex" => true,
+        _ => {
+            !config
+                .provider_settings(vendor)
+                .map(|settings| settings.require_key)
+                .unwrap_or(true)
+                || config.api_key(vendor).ok().flatten().is_some()
+        }
+    }
+}
+
+fn probe_connection(config: &Config) -> Result<String, String> {
+    let vendor = canonical_vendor(
+        config
+            .provider
+            .split(':')
+            .next()
+            .filter(|name| !name.is_empty())
+            .unwrap_or(""),
+    );
+    match vendor {
+        "fake" => Ok("Offline demo is ready; no network is used.".into()),
+        "codex" => freefall_runtime::codex::diagnose(config),
+        _ => {
+            let messages = [freefall_runtime::providers::Message {
+                role: "user".into(),
+                text: "Reply with OK only.".into(),
+                images: Vec::new(),
+            }];
+            let cancel = AtomicBool::new(false);
+            let reply =
+                freefall_runtime::providers::complete(config, &messages, &cancel, &mut |_| {})?;
+            let brief: String = reply.trim().chars().take(80).collect();
+            if brief.is_empty() {
+                Ok(format!("{vendor} answered with an empty reply."))
+            } else {
+                Ok(format!("{vendor} answered: {brief}"))
+            }
+        }
+    }
 }
 
 struct Confirmation {
@@ -40,20 +186,36 @@ enum JobEvent {
         generation: u64,
         result: Result<(), String>,
     },
+    Models {
+        generation: u64,
+        provider: String,
+        result: Result<Vec<String>, String>,
+    },
+    Codex {
+        generation: u64,
+        result: Result<String, String>,
+    },
+    Connection {
+        generation: u64,
+        result: Result<String, String>,
+    },
 }
 
 pub fn launch(config: Config, path: PathBuf) -> Result<(), String> {
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_inner_size([960.0, 720.0])
-            .with_min_inner_size([720.0, 540.0]),
+            .with_inner_size([1120.0, 760.0])
+            .with_min_inner_size([880.0, 620.0]),
+        // Freefall owns Ctrl+C/X/V and Shift+Insert so paste works on every Windows
+        // clipboard owner (see `clipboard.rs`).
+        clipboard_shortcuts: false,
         ..Default::default()
     };
     eframe::run_native(
         "Freefall",
         options,
         Box::new(move |cc| {
-            cc.egui_ctx.set_visuals(egui::Visuals::dark());
+            theme::apply(&cc.egui_ctx);
             Ok(Box::new(FreefallApp::new(config, path)))
         }),
     )
@@ -107,6 +269,18 @@ struct FreefallApp {
     endpoint_value: String,
     endpoint_key_env: String,
     endpoint_require_key: bool,
+    setup_vendor: String,
+    setup_model: String,
+    show_key: bool,
+    model_list: Vec<String>,
+    model_provider: String,
+    models_busy: bool,
+    models_error: Option<String>,
+    codex_busy: bool,
+    codex_status: Option<Result<String, String>>,
+    connection_busy: bool,
+    connection_result: Option<Result<String, String>>,
+    probe_generation: u64,
     hidden_apps_text: String,
     routine_name: String,
     routine_json: String,
@@ -143,13 +317,42 @@ impl FreefallApp {
         let (job_tx, job_rx) = mpsc::channel();
         let secrets = store::configured_secrets(&config);
         let hidden_apps_text = config.hidden_apps.join("\n");
+        let setup_vendor = canonical_vendor(
+            config
+                .provider
+                .split(':')
+                .next()
+                .filter(|name| !name.is_empty())
+                .unwrap_or(""),
+        )
+        .to_owned();
+        let setup_model = config
+            .provider
+            .split_once(':')
+            .map(|(_, model)| model.to_owned())
+            .unwrap_or_default();
+        let settings = config.provider_settings(&setup_vendor).ok();
+        let endpoint_value = settings
+            .as_ref()
+            .map(|s| s.base_url.clone())
+            .unwrap_or_default();
+        let endpoint_key_env = settings
+            .as_ref()
+            .map(|s| s.api_key_env.clone())
+            .unwrap_or_default();
+        let endpoint_require_key = settings.as_ref().map(|s| s.require_key).unwrap_or(true);
+        let tab = if setup_ready(&config) {
+            Tab::Task
+        } else {
+            Tab::Setup
+        };
         Self {
             config,
             secrets,
             config_path,
             saved_path,
             saved,
-            tab: Tab::Task,
+            tab,
             brain: None,
             session: None,
             request: String::new(),
@@ -184,12 +387,24 @@ impl FreefallApp {
             integration,
             speaker,
             player: None,
-            key_vendor: "nvidia".into(),
+            key_vendor: setup_vendor.clone(),
             key_value: String::new(),
-            endpoint_vendor: "nvidia".into(),
-            endpoint_value: "https://integrate.api.nvidia.com/v1".into(),
-            endpoint_key_env: "NVIDIA_API_KEY".into(),
-            endpoint_require_key: true,
+            endpoint_vendor: setup_vendor.clone(),
+            endpoint_value,
+            endpoint_key_env,
+            endpoint_require_key,
+            setup_vendor,
+            setup_model: setup_model.clone(),
+            show_key: false,
+            model_list: Vec::new(),
+            model_provider: setup_model,
+            models_busy: false,
+            models_error: None,
+            codex_busy: false,
+            codex_status: None,
+            connection_busy: false,
+            connection_result: None,
+            probe_generation: 0,
             hidden_apps_text,
             routine_name: String::new(),
             routine_json: String::new(),
@@ -228,8 +443,15 @@ impl FreefallApp {
     fn stop(&mut self) {
         self.job_cancel.store(true, Ordering::Release);
         self.job_generation = self.job_generation.wrapping_add(1);
+        self.probe_generation = self.probe_generation.wrapping_add(1);
         self.speech_busy = false;
         self.model_busy = false;
+        self.models_busy = false;
+        self.codex_busy = false;
+        self.connection_busy = false;
+        self.models_error = None;
+        self.codex_status = None;
+        self.connection_result = None;
         self.recording.take();
         self.recording_since = None;
         self.speaker.stop();
@@ -464,6 +686,39 @@ impl FreefallApp {
                         Ok(models) => self.models = models,
                         Err(error) => self.status = error,
                     }
+                }
+                JobEvent::Models {
+                    generation,
+                    provider,
+                    result,
+                } => {
+                    if generation != self.probe_generation {
+                        continue;
+                    }
+                    self.models_busy = false;
+                    match result {
+                        Ok(models) => {
+                            self.model_list = models;
+                            self.models_error = None;
+                        }
+                        Err(error) => {
+                            self.models_error = Some(format!("{provider}: {error}"));
+                        }
+                    }
+                }
+                JobEvent::Codex { generation, result } => {
+                    if generation != self.probe_generation {
+                        continue;
+                    }
+                    self.codex_busy = false;
+                    self.codex_status = Some(result);
+                }
+                JobEvent::Connection { generation, result } => {
+                    if generation != self.probe_generation {
+                        continue;
+                    }
+                    self.connection_busy = false;
+                    self.connection_result = Some(result);
                 }
             }
         }
@@ -1044,6 +1299,181 @@ impl FreefallApp {
         });
     }
 
+    fn fetch_models(&mut self) {
+        if self.models_busy {
+            return;
+        }
+        let vendor = canonical_vendor(
+            self.config
+                .provider
+                .split(':')
+                .next()
+                .filter(|name| !name.is_empty())
+                .unwrap_or(""),
+        );
+        if vendor == "codex" {
+            self.models_error = Some(
+                "Codex lists models through its installed app-server; use Check Codex instead."
+                    .into(),
+            );
+            return;
+        }
+        self.models_busy = true;
+        self.models_error = None;
+        self.probe_generation = self.probe_generation.wrapping_add(1);
+        let generation = self.probe_generation;
+        let config = self.config.clone();
+        let provider = vendor.to_owned();
+        let tx = self.job_tx.clone();
+        std::thread::spawn(move || {
+            let result = freefall_runtime::providers::list_models(&config);
+            let _ = tx.send(JobEvent::Models {
+                generation,
+                provider,
+                result,
+            });
+        });
+    }
+
+    fn probe_codex(&mut self) {
+        if self.codex_busy {
+            return;
+        }
+        self.codex_busy = true;
+        self.codex_status = None;
+        self.probe_generation = self.probe_generation.wrapping_add(1);
+        let generation = self.probe_generation;
+        let config = self.config.clone();
+        let tx = self.job_tx.clone();
+        std::thread::spawn(move || {
+            let result = freefall_runtime::codex::diagnose(&config);
+            let _ = tx.send(JobEvent::Codex { generation, result });
+        });
+    }
+
+    fn probe_connection(&mut self) {
+        if self.connection_busy {
+            return;
+        }
+        self.connection_busy = true;
+        self.connection_result = None;
+        self.probe_generation = self.probe_generation.wrapping_add(1);
+        let generation = self.probe_generation;
+        let config = self.config.clone();
+        let tx = self.job_tx.clone();
+        std::thread::spawn(move || {
+            let result = probe_connection(&config);
+            let _ = tx.send(JobEvent::Connection { generation, result });
+        });
+    }
+
+    fn save_api_key(&mut self) {
+        let vendor = self.key_vendor.trim().to_owned();
+        if vendor.is_empty() {
+            self.status = "Vendor is required.".into();
+            return;
+        }
+        match credentials::write(&vendor, self.key_value.trim()) {
+            Ok(()) => {
+                self.secrets.push(self.key_value.trim().to_owned());
+                self.refresh_secrets();
+                self.key_value.clear();
+                self.show_key = false;
+                self.refresh_setup_readiness();
+                self.status = format!("Key saved for {vendor} in Credential Manager.");
+            }
+            Err(e) => self.status = e,
+        }
+    }
+
+    fn remove_api_key(&mut self) {
+        match credentials::delete(self.key_vendor.trim()) {
+            Ok(()) => {
+                self.refresh_secrets();
+                self.refresh_setup_readiness();
+                self.status = "Saved key removed.".into();
+            }
+            Err(e) => self.status = e,
+        }
+    }
+
+    fn paste_api_key(&mut self) {
+        match crate::clipboard::read_for_button() {
+            Ok(Some(text)) => {
+                self.key_value = text;
+                self.show_key = true;
+                self.status = "Pasted into the key field.".into();
+            }
+            Ok(None) => self.status = "Clipboard is empty.".into(),
+            Err(e) => self.status = e,
+        }
+    }
+
+    fn refresh_setup_readiness(&mut self) {
+        if setup_ready(&self.config) {
+            self.tab = Tab::Task;
+        }
+    }
+
+    fn select_preset(&mut self, preset: &'static Preset) {
+        let provider = if preset.model.is_empty() {
+            format!("{}:", preset.vendor)
+        } else {
+            format!("{}:{}", preset.vendor, preset.model)
+        };
+        self.config.provider = provider;
+        self.setup_vendor = preset.vendor.to_owned();
+        self.setup_model = preset.model.to_owned();
+        self.model_provider = preset.model.to_owned();
+        let settings = self.config.provider_settings(preset.vendor).ok();
+        self.endpoint_vendor = preset.vendor.to_owned();
+        self.endpoint_value = settings
+            .as_ref()
+            .map(|s| s.base_url.clone())
+            .unwrap_or_default();
+        self.endpoint_key_env = settings
+            .as_ref()
+            .map(|s| s.api_key_env.clone())
+            .unwrap_or_default();
+        self.endpoint_require_key = settings.as_ref().map(|s| s.require_key).unwrap_or(true);
+        self.share_accepted = false;
+        self.refresh_setup_readiness();
+        self.status = format!("{} ready. Add an API key if needed.", preset.label);
+    }
+
+    fn save_setup(&mut self) {
+        let provider = if self.setup_model.is_empty() {
+            format!("{}:", self.setup_vendor)
+        } else {
+            format!("{}:{}", self.setup_vendor, self.setup_model)
+        };
+        self.config.provider = provider;
+        let settings = ProviderConfig {
+            base_url: self.endpoint_value.trim().into(),
+            api_key_env: self.endpoint_key_env.trim().into(),
+            require_key: self.endpoint_require_key,
+        };
+        match self
+            .config
+            .set_provider_settings(&self.setup_vendor, settings)
+        {
+            Ok(()) => {
+                self.share_accepted = false;
+                self.refresh_setup_readiness();
+                self.save_config();
+                self.status = "Setup saved. Provider is ready.".into();
+            }
+            Err(e) => self.status = e,
+        }
+    }
+
+    fn save_config(&mut self) {
+        match self.config.save(&self.config_path) {
+            Ok(()) => self.status = "Settings saved.".into(),
+            Err(e) => self.status = e,
+        }
+    }
+
     fn history_ui(&mut self, ui: &mut egui::Ui) {
         ui.heading("History");
         if ui
@@ -1473,6 +1903,9 @@ impl FreefallApp {
 impl FreefallApp {
     fn draw(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
+        if ctx.style_of(egui::Theme::Dark).visuals.panel_fill != theme::BG {
+            theme::apply(&ctx);
+        }
         if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
             let now = Instant::now();
             if self
@@ -1485,56 +1918,87 @@ impl FreefallApp {
                 self.last_escape = Some(now);
             }
         }
-        egui::CentralPanel::default().show(ui, |ui| {
-            ui.horizontal(|ui| {
-                ui.label(
-                    RichText::new("FREEFALL")
-                        .size(26.0)
-                        .strong()
-                        .color(Color32::from_rgb(120, 215, 205)),
-                );
-                ui.label("Windows · Rust");
+        ui.horizontal(|ui| {
+            ui.vertical(|ui| {
+                ui.set_width(214.0);
+                theme::page_header(ui, "FREEFALL", "Windows · Rust");
+                ui.add_space(8.0);
+                let current = self.tab;
+                let active = |tab: Tab| current == tab;
+                if theme::nav_item(ui, active(Tab::Setup), "Setup", "Provider, keys, models") {
+                    self.tab = Tab::Setup;
+                }
+                if theme::nav_item(ui, active(Tab::Task), "Task", "Requests, modes, run") {
+                    self.tab = Tab::Task;
+                }
+                if theme::nav_item(ui, active(Tab::Voice), "Voice", "Microphone, live session") {
+                    self.tab = Tab::Voice;
+                }
+                if theme::nav_item(ui, active(Tab::History), "History", "Past requests") {
+                    self.tab = Tab::History;
+                }
+                if theme::nav_item(ui, active(Tab::Saved), "Saved", "Routines and requests") {
+                    self.tab = Tab::Saved;
+                }
+                if theme::nav_item(ui, active(Tab::Notes), "App notes", "Per-app instructions") {
+                    self.tab = Tab::Notes;
+                }
+                if theme::nav_item(ui, active(Tab::Settings), "Settings", "Planner and capture") {
+                    self.tab = Tab::Settings;
+                }
+                ui.add_space(16.0);
+                theme::section_title(ui, "Session");
                 if self.session.is_some() {
-                    ui.colored_label(Color32::LIGHT_GREEN, "● Session active");
+                    theme::status_line(ui, "Session active", theme::GREEN);
+                    if ui.add(theme::danger_button("Stop")).clicked() {
+                        self.stop();
+                    }
+                } else if ui.add(theme::secondary_button("Start sharing")).clicked() {
+                    self.start_session(false, false);
                 }
+                ui.add_space(12.0);
+                theme::muted(
+                    ui,
+                    if self.tab == Tab::Setup {
+                        "Configure a provider before running."
+                    } else {
+                        "Ready. Pick a provider in Setup."
+                    },
+                );
             });
-            ui.add_space(10.0);
-            ui.horizontal_wrapped(|ui| {
-                for (tab, label) in [
-                    (Tab::Task, "Task"),
-                    (Tab::Voice, "Voice"),
-                    (Tab::History, "History"),
-                    (Tab::Saved, "Saved requests"),
-                    (Tab::Notes, "App notes"),
-                    (Tab::Settings, "Settings"),
-                ] {
-                    ui.selectable_value(&mut self.tab, tab, label);
-                }
+            ui.add_space(8.0);
+            ui.vertical(|ui| {
+                egui::ScrollArea::vertical()
+                    .id_salt("page")
+                    .show(ui, |ui| match self.tab {
+                        Tab::Setup => self.setup_ui(ui),
+                        Tab::Task => self.task_ui(ui),
+                        Tab::Voice => self.voice_ui(ui),
+                        Tab::History => self.history_ui(ui),
+                        Tab::Saved => self.saved_ui(ui),
+                        Tab::Notes => self.notes_ui(ui),
+                        Tab::Settings => self.settings_ui(ui),
+                    });
+                ui.add_space(10.0);
+                ui.separator();
+                ui.label(&self.status);
             });
-            ui.separator();
-            ui.add_space(10.0);
-            egui::ScrollArea::vertical()
-                .id_salt("page")
-                .show(ui, |ui| match self.tab {
-                    Tab::Task => self.task_ui(ui),
-                    Tab::Voice => self.voice_ui(ui),
-                    Tab::History => self.history_ui(ui),
-                    Tab::Saved => self.saved_ui(ui),
-                    Tab::Notes => self.notes_ui(ui),
-                    Tab::Settings => self.settings_ui(ui),
-                });
-            ui.add_space(10.0);
-            ui.separator();
-            ui.label(&self.status);
         });
         if !self.saved.onboarding_complete {
-            egui::Window::new("Welcome to Freefall").collapsible(false).resizable(false).show(&ctx,|ui|{
-                ui.heading("Your Windows desktop, one request at a time.");
-                ui.label("Start with the simulated desktop and fake:demo. No model key or screen access is needed.");
-                ui.label("Choose a real provider in Settings. Every real session shows what it shares before it starts.");
-                ui.label("Stop ends screen sharing. Esc twice also stops the session. Your input takes over from Drive.");
-                if ui.button("Start with the demo").clicked(){self.saved.onboarding_complete=true;self.request="Show me a dry run".into();self.persist();}
-            });
+            egui::Window::new("Welcome to Freefall")
+                .collapsible(false)
+                .resizable(false)
+                .show(&ctx, |ui| {
+                    ui.heading("Your Windows desktop, one request at a time.");
+                    ui.label("Start with the simulated desktop and fake:demo. No model key or screen access is needed.");
+                    ui.label("Choose a real provider in Setup. Every real session shows what it shares before it starts.");
+                    ui.label("Stop ends screen sharing. Esc twice also stops the session. Your input takes over from Drive.");
+                    if ui.button("Start with the demo").clicked() {
+                        self.saved.onboarding_complete = true;
+                        self.request = "Show me a dry run".into();
+                        self.persist();
+                    }
+                });
         }
         if let Some(c) = &self.confirm {
             let id = c.id.clone();
@@ -1564,6 +2028,198 @@ impl FreefallApp {
                 self.send(DesktopCommand::Confirm { id, approved });
             }
         }
+    }
+
+    fn setup_ui(&mut self, ui: &mut egui::Ui) {
+        theme::page_header(
+            ui,
+            "Setup",
+            "Choose a provider, add a key, fetch models, test the connection.",
+        );
+        ui.add_space(6.0);
+
+        // Quick-setup banner: presets.
+        theme::section_title(ui, "Quick setup");
+        ui.add_space(4.0);
+        egui::Grid::new("presets")
+            .num_columns(2)
+            .spacing([10.0, 8.0])
+            .show(ui, |ui| {
+                for preset in PRESETS {
+                    let ready = preset.vendor == "codex" || preset.vendor == "fake";
+                    let label = if ready {
+                        preset.label.to_owned()
+                    } else {
+                        format!("{} · key needed", preset.label)
+                    };
+                    if ui.add(theme::primary_button(label)).clicked() {
+                        self.select_preset(preset);
+                    }
+                    ui.label(preset.blurb);
+                    ui.end_row();
+                }
+            });
+        ui.add_space(10.0);
+
+        // Provider editor.
+        theme::section_title(ui, "Provider");
+        ui.add_space(4.0);
+        ui.group(|ui| {
+            ui.horizontal(|ui| {
+                ui.label("Vendor");
+                ui.text_edit_singleline(&mut self.setup_vendor);
+            });
+            ui.end_row();
+            ui.horizontal(|ui| {
+                ui.label("Model (blank = default)");
+                ui.text_edit_singleline(&mut self.setup_model);
+            });
+            ui.end_row();
+            ui.horizontal(|ui| {
+                ui.label("Base URL");
+                ui.text_edit_singleline(&mut self.endpoint_value);
+            });
+            ui.end_row();
+            ui.horizontal(|ui| {
+                ui.label("Key env var");
+                ui.text_edit_singleline(&mut self.endpoint_key_env);
+                ui.checkbox(&mut self.endpoint_require_key, "Require key");
+            });
+            ui.end_row();
+            if ui.button("Apply provider").clicked() {
+                let settings = ProviderConfig {
+                    base_url: self.endpoint_value.trim().into(),
+                    api_key_env: self.endpoint_key_env.trim().into(),
+                    require_key: self.endpoint_require_key,
+                };
+                match self
+                    .config
+                    .set_provider_settings(&self.setup_vendor, settings)
+                {
+                    Ok(()) => {
+                        self.share_accepted = false;
+                        self.refresh_setup_readiness();
+                        self.status = "Provider applied.".into();
+                    }
+                    Err(e) => self.status = e,
+                }
+            }
+        });
+        ui.add_space(10.0);
+
+        // API key entry.
+        theme::section_title(ui, "API key");
+        ui.add_space(4.0);
+        ui.group(|ui| {
+            ui.horizontal(|ui| {
+                ui.label("Vendor");
+                ui.text_edit_singleline(&mut self.key_vendor);
+            });
+            ui.end_row();
+            let key_edit = egui::TextEdit::singleline(&mut self.key_value)
+                .id(egui::Id::unique("setup-api-key"))
+                .password(!self.show_key)
+                .hint_text(if self.show_key {
+                    "Paste or type a key"
+                } else {
+                    "••••••••"
+                })
+                .desired_width(f32::INFINITY);
+            ui.add(key_edit);
+            ui.end_row();
+            ui.horizontal(|ui| {
+                if ui
+                    .button(if self.show_key { "Hide" } else { "Show" })
+                    .clicked()
+                {
+                    self.show_key = !self.show_key;
+                }
+                if ui.add(theme::secondary_button("Paste")).clicked() {
+                    self.paste_api_key();
+                }
+                if ui.add(theme::primary_button("Save key")).clicked() {
+                    self.save_api_key();
+                }
+                if ui.add(theme::danger_button("Remove saved key")).clicked() {
+                    self.remove_api_key();
+                }
+            });
+            ui.end_row();
+        });
+        ui.add_space(10.0);
+
+        // Model fetch + Codex check + connection probe.
+        theme::section_title(ui, "Test connection");
+        ui.add_space(4.0);
+        ui.group(|ui| {
+            ui.horizontal(|ui| {
+                if self.models_busy {
+                    ui.spinner();
+                }
+                if ui.button("Fetch models").clicked() {
+                    self.fetch_models();
+                }
+                if ui.button("Check Codex").clicked() {
+                    self.probe_codex();
+                }
+                if ui.button("Probe connection").clicked() {
+                    self.probe_connection();
+                }
+            });
+            ui.end_row();
+            if let Some(err) = &self.models_error {
+                ui.colored_label(theme::RED, format!("Models: {err}"));
+                ui.end_row();
+            }
+            if !self.model_list.is_empty() {
+                ui.label("Models:");
+                ui.end_row();
+                for model in &self.model_list {
+                    ui.small(model);
+                    ui.end_row();
+                }
+            }
+            if let Some(status) = &self.codex_status {
+                let line = match status {
+                    Ok(msg) => format!("Codex: {msg}"),
+                    Err(err) => format!("Codex: {err}"),
+                };
+                let color = match status {
+                    Ok(_) => theme::GREEN,
+                    Err(_) => theme::RED,
+                };
+                theme::status_line(ui, &line, color);
+                ui.end_row();
+            }
+            if let Some(result) = &self.connection_result {
+                let line = match result {
+                    Ok(msg) => format!("Connection: {msg}"),
+                    Err(err) => format!("Connection: {err}"),
+                };
+                let color = match result {
+                    Ok(_) => theme::GREEN,
+                    Err(_) => theme::RED,
+                };
+                theme::status_line(ui, &line, color);
+                ui.end_row();
+            }
+            if self.connection_busy || self.codex_busy {
+                ui.spinner();
+                ui.label("Probing…");
+            }
+        });
+        ui.add_space(10.0);
+
+        // Save.
+        ui.horizontal(|ui| {
+            if ui.add(theme::primary_button("Save setup")).clicked() {
+                self.save_setup();
+            }
+            if ui.add(theme::secondary_button("Save settings")).clicked() {
+                self.save_config();
+            }
+        });
+        ui.small(format!("Config: {}", self.config_path.display()));
     }
 }
 
@@ -1633,6 +2289,14 @@ impl eframe::App for FreefallApp {
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.platform_events(ctx);
         self.drain();
+        match crate::clipboard::handle_shortcuts(ctx, &mut || crate::clipboard::read_text()) {
+            crate::clipboard::ClipboardAction::Unavailable(error) => self.status = error,
+            crate::clipboard::ClipboardAction::Empty if self.status.is_empty() => {
+                self.status = "Clipboard is empty.".into();
+            }
+            crate::clipboard::ClipboardAction::Empty => {}
+            _ => {}
+        }
         ctx.request_repaint_after(Duration::from_millis(60));
     }
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
@@ -1678,6 +2342,7 @@ mod tests {
         });
         let ctx = egui::Context::default();
         for tab in [
+            Tab::Setup,
             Tab::Task,
             Tab::Voice,
             Tab::History,
@@ -1842,5 +2507,53 @@ mod tests {
         let disclosure = sharing_destinations(&config);
         assert!(disclosure.contains("disabled; deterministic checks remain local"));
         assert!(!disclosure.contains("generativelanguage.googleapis.com"));
+    }
+
+    #[test]
+    fn setup_page_renders_and_ctrl_v_pastes_into_api_key_field() {
+        let mut app = app();
+        app.tab = Tab::Setup;
+        let ctx = egui::Context::default();
+        let id = egui::Id::unique("setup-api-key");
+        // Focus the field first.
+        let mut output = ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(960.0, 720.0),
+                )),
+                ..Default::default()
+            },
+            |ui| {
+                ui.ctx().memory_mut(|m| m.request_focus(id));
+                app.draw(ui);
+            },
+        );
+        output.textures_delta.clear();
+        let payload = "sk-live-testpaste123\r\n";
+        let input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(960.0, 720.0),
+            )),
+            events: vec![egui::Event::Key {
+                key: egui::Key::V,
+                physical_key: Some(egui::Key::V),
+                pressed: true,
+                repeat: false,
+                modifiers: egui::Modifiers::CTRL,
+            }],
+            ..Default::default()
+        };
+        let mut output = ctx.run_ui(input, |ui| {
+            let mut reader = || -> Result<Option<String>, String> {
+                Ok(Some(crate::clipboard::normalize_text(payload)))
+            };
+            let _ = crate::clipboard::handle_shortcuts(ui.ctx(), &mut reader);
+            app.draw(ui);
+        });
+        output.textures_delta.clear();
+        // Single-line paste flattens the newline to a space.
+        assert_eq!(app.key_value, "sk-live-testpaste123 ");
     }
 }

@@ -919,6 +919,13 @@ impl Session {
         let task = self.tasks.get_mut(&id).expect("task retained");
         task.state = "active";
         task.outcome = None;
+        // Reactivation is a fresh run: completion evidence, the step budget and
+        // the transcript from the previous run must not carry over.
+        task.turns = 0;
+        task.history.clear();
+        task.observed_action = false;
+        task.verified = false;
+        task.candidate = None;
         task.feedback =
             "User resumed this task. Re-read the screen and do not replay old commands.".into();
         self.active = Some(id);

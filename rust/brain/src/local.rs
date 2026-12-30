@@ -13,6 +13,7 @@ struct Patterns {
     bin_word: Regex,
     bin_name: Regex,
     back: Regex,
+    mild: Regex,
     sensitive: Regex,
     credentials: Regex,
     signature: Regex,
@@ -50,6 +51,9 @@ fn patterns() -> &'static Patterns {
             bin_word: compile(p::BIN_WORD),
             bin_name: compile(p::BIN_NAME),
             back: compile(p::BACKS_OUT),
+            mild: compile(
+                r"\b(save|download|install|accept|allow|share|invite|reply|forward|close|quit)\b",
+            ),
             sensitive: compile(p::SENSITIVE_FIELD),
             credentials: compile(p::CREDENTIAL_NAMES),
             signature: compile(p::SIGNATURE_NAMES),
@@ -182,6 +186,10 @@ pub fn backs_out(text: &str) -> bool {
     readings(text)
         .iter()
         .any(|s| patterns().back.is_match(s.trim()).unwrap_or(false))
+}
+pub fn mild(text: &str) -> bool {
+    let normal = normalize(text);
+    patterns().mild.is_match(&normal).unwrap_or(false)
 }
 
 #[cfg(test)]

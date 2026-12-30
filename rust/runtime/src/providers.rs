@@ -222,6 +222,88 @@ pub fn complete(
     }
 }
 
+/// Lists models advertised by the configured provider endpoint.
+///
+/// `codex` models come from the installed app-server (use `codex::diagnose`), not an HTTP
+/// endpoint, so that vendor returns an explanatory error here.
+pub fn list_models(config: &Config) -> Result<Vec<String>, String> {
+    let vendor = canonical_vendor(
+        config
+            .provider
+            .split(':')
+            .next()
+            .filter(|name| !name.is_empty())
+            .unwrap_or(""),
+    );
+    if vendor.is_empty() {
+        return Err("provider must name vendor:model".into());
+    }
+    if vendor == "fake" {
+        return Ok(vec!["demo".into()]);
+    }
+    if vendor == "codex" {
+        return Err(
+            "Codex lists models through its installed app-server; use Check Codex instead.".into(),
+        );
+    }
+    let settings = config.provider_settings(vendor)?;
+    let base = config.base_url(vendor)?;
+    let url = format!("{}/models", base.trim_end_matches('/'));
+    let client = BlockingClient::builder()
+        .timeout(Duration::from_secs(30))
+        .redirect(reqwest::redirect::Policy::none())
+        .no_proxy()
+        .user_agent(concat!("Freefall/", env!("CARGO_PKG_VERSION")))
+        .build()
+        .map_err(|_| "cannot initialize provider HTTP client".to_owned())?;
+    let mut request = client.get(url);
+    if settings.require_key {
+        let key = config
+            .api_key(vendor)?
+            .ok_or("model listing requires the configured provider credential")?;
+        request = match vendor {
+            "anthropic" => request
+                .header("x-api-key", key)
+                .header("anthropic-version", "2023-06-01"),
+            "gemini" => request.header("x-goog-api-key", key),
+            _ => request.bearer_auth(key),
+        };
+    }
+    let response = request
+        .send()
+        .map_err(|_| "model listing request failed".to_owned())?;
+    if !response.status().is_success() {
+        return Err(format!("model listing HTTP {}", response.status()));
+    }
+    let mut body = Vec::new();
+    response
+        .take(16 * 1024 * 1024 + 1)
+        .read_to_end(&mut body)
+        .map_err(|_| "model listing read failed".to_owned())?;
+    if body.len() > 16 * 1024 * 1024 {
+        return Err("model listing exceeds 16 MiB".into());
+    }
+    let value: Value = serde_json::from_slice(&body).map_err(|_| "model listing was not JSON")?;
+    let data = value["data"]
+        .as_array()
+        .or_else(|| value["models"].as_array())
+        .ok_or("endpoint did not return a supported model list")?;
+    let mut models = Vec::new();
+    for model in data {
+        let Some(raw) = model["id"].as_str().or_else(|| model["name"].as_str()) else {
+            continue;
+        };
+        let id = raw.strip_prefix("models/").unwrap_or(raw);
+        if id.is_empty() || id.len() > 256 || id.chars().any(char::is_control) {
+            continue;
+        }
+        models.push(format!("{vendor}:{id}"));
+    }
+    models.sort();
+    models.dedup();
+    Ok(models)
+}
+
 pub(crate) fn checked(cancel: &AtomicBool) -> Result<(), String> {
     if cancel.load(Ordering::Acquire) {
         Err("request cancelled".into())

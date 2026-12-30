@@ -1,60 +1,64 @@
 # Native Windows Rust checkpoint
 
-This is a development preview. Read [PARITY.md](PARITY.md) for unresolved behavior.
-The native executable does not start Python or Swift.
+This is a development preview. [PARITY.md](PARITY.md) lists unresolved behavior.
+The executable uses native Rust application crates and Windows integration.
 
-## Collected source validation
+## Collected validation
 
-Windows x64, rustc 1.100.0 (0ef1bc386 2026-11-09), cargo 1.100.0.
+The migration checkpoint used Windows x64, rustc 1.100.0
+(0ef1bc386 2026-11-09) and cargo 1.100.0. Its full native workspace passed 126 tests:
+app 20, brain 28, desktop 15 and runtime 63. Client checks additionally passed 118
+core unit tests, 43 fake-session tests and 157 Windows unit tests. Fixture loops
+cover 479 target-label cases, 473 local-decision cases and 284 task-list parser
+cases; those loops are not separate Rust test functions.
 
-    cargo test --manifest-path rust/Cargo.toml --locked --workspace -- --test-threads=1
-    cargo clippy --manifest-path rust/Cargo.toml --locked --workspace --all-targets -- -D warnings
-    cargo fmt --manifest-path rust/Cargo.toml --all -- --check
-
-All passed. The native workspace has 126 passing tests: app 20, brain 28, desktop
-15, runtime 63. Client checks additionally passed 118 core unit tests, 43 fake
-session tests and 157 Windows unit tests. Fixture loops check 479 target-label cases, 473 local
-decision cases and 284 task-list parser cases. Fixture cases are not counted as
-separate Rust test functions.
+The subsequent Codex preflight fix and UI rebuild add runtime and UI tests. Its
+optimized Windows build, all runtime tests and strict Clippy passed locally. The
+full native test inventory passes serially; the root-workspace layout passes its
+own full checks before publication.
 
 Coverage includes provider HTTP/SSE contracts, realtime wire fixtures, native
-ONNX preprocessor execution, owner-authenticated WebSocket/control sessions,
-ACK/fresh-frame sequencing, queued recordings, cancellation, key redaction, all
-six UI pages, confirmations, and GDI drawing memory output.
-The current checks also cover nested TOML loading, custom provider routing,
-runtime credential resolution, keyless providers, capture exclusions, frame
-retention and session deadlines. Native clipboard support is compiled into
-the GUI; interactive pasting of an API key has not been tested here.
+ONNX preprocessors, owner-authenticated control sessions, ACK/fresh-frame
+sequencing, cancellation, key redaction, six UI pages, confirmation rendering and
+memory GDI drawing. TOML tests cover provider routing, runtime credential
+resolution, optional authentication, capture exclusions and session deadlines.
+Native clipboard support is compiled in; Ctrl+V, Shift+Insert, explicit Paste and
+Copy buttons are unit-tested (5 clipboard tests pass). Interactive GUI paste awaits
+manual verification.
 
-An earlier release checkpoint built successfully and passed `doctor` and a
-`run --fake --provider fake:demo` request with exit code 0. The package is rebuilt
-from the published snapshot by the Native Windows Rust workflow; its run and
-release metadata are the evidence for that downloadable binary.
+The installed Codex CLI was found and exercised through its app-server. Its
+configured custom provider returned HTTP 403 during a text-only model probe.
+That verifies executable startup and provider failure handling, not successful
+model completion. A separate ChatGPT profile still needs interactive sign-in.
 
-## Build and test locally
+## Validate this checkout
 
-    powershell -NoProfile -File scripts/build-windows-rust.ps1
-    dist/windows-rust/freefall.exe doctor
-    dist/windows-rust/freefall.exe run --fake --provider fake:demo --text "Show me a dry run" --seconds 20
+Run from the repository root:
 
-Extract the full preview package before running `Start-Freefall.cmd`.
-`DirectML.dll` and license notices ship beside the executable. Full speech
-model weights are optional separate verified downloads.
+    cargo fmt --all -- --check
+    cargo clippy --locked --workspace --all-targets -- -D warnings
+    cargo test --locked --workspace -- --test-threads=1
+    powershell -NoProfile -File scripts/build-windows-rust.ps1 -SkipTests
+    ./dist/windows-rust/freefall.exe doctor
+    ./dist/windows-rust/freefall.exe run --fake --provider fake:demo --text 'Show me a dry run' --seconds 20
 
-## Not verified
+The Windows workflow records results for its exact source commit before publishing
+the portable ZIP and SHA256SUMS. Extract the complete package before launching.
+Keep DirectML.dll and license notices beside freefall.exe. Full speech model
+weights are optional separate verified downloads.
 
-No real desktop input, physical microphone/output device, paid provider account,
-installed Codex CLI or full speech-model inference was exercised. The whole-app
-rust-anything obligations/app-lift gate has not passed. Tests are not a claim of
-full feature parity.
+## Remaining validation
 
-The supplied rust-anything skill guided source analysis and differential cases.
-Its original-runtime test environment lives outside this repository and is not
-required by the native application.
+Real desktop input, physical microphone/output devices, successful real provider
+calls and full speech-model inference remain unverified. The whole-application
+rust-anything obligations/app-lift gate has not passed. Unit and integration tests
+do not establish full parity with the original app.
 
-## Attribution and measurement
+The original runtime and optional Python differential suites are archived as
+reference. They are not required by the active native application's build.
 
-[CONTRIBUTORS.md](../CONTRIBUTORS.md) credits Olivia/stefan578, OpenAI Codex and
-the original project. [CONTRIBUTIONS.md](../CONTRIBUTIONS.md) records diff counts
-against the exact upstream baseline. The measurement script excludes its own
-report; it separates Rust, fixtures, dependency data and documentation.
+## Attribution
+
+[CONTRIBUTORS.md](../CONTRIBUTORS.md) identifies Olivia/stefan578, OpenAI Codex and
+the original project. [CONTRIBUTIONS.md](../CONTRIBUTIONS.md) pins contribution
+measurements to exact revisions and separates source from generated data.

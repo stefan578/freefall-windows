@@ -1,60 +1,74 @@
-# Freefall for Windows — Rust
+# Freefall Windows
 
-A native Rust Windows port of [Freefall](https://github.com/walidboulanouar/freefall),
-with a desktop UI, planner and decision routing, voice adapters, screen capture,
-UI Automation, overlays and MCP tools. Python and Swift are not required to run
-the native package.
+**Native Rust desktop and voice agent for Windows 11 x64.**
 
-**Development preview.** The application builds and its native tests pass.
-Complete macOS feature parity and real desktop/voice/provider validation remain
-open. Read the [validation ledger](rust/PARITY.md).
+[Download the latest Windows build](https://github.com/stefan578/freefall-windows/releases/latest) · [Windows setup](WINDOWS-RUST.md) · [Configuration](CONFIGURATION.md) · [Build status](https://github.com/stefan578/freefall-windows/actions/workflows/windows-rust.yml)
+
+Freefall includes a Rust desktop UI, planner and decision routing, Windows screen
+capture, UI Automation, overlays, voice adapters and local MCP tools. The Windows
+application runs without Python or Swift.
+
+**Development preview.** Native builds and automated tests are checked. Complete
+feature parity, real desktop input and physical audio devices still need
+validation. The [parity ledger](rust/PARITY.md) records those limits.
 
 ## Download and run
 
-1. Open [Releases](https://github.com/stefan578/freefall-windows/releases).
-2. Download `Freefall-Windows-Rust-x64.zip` and extract the complete folder.
-3. Run `Start-Freefall.cmd`. Keep `DirectML.dll` beside `freefall.exe`.
-4. Start with the simulated desktop and `fake:demo`. Then choose a provider and
-   review the sharing details before starting a real session.
+1. Open the [latest Windows release](https://github.com/stefan578/freefall-windows/releases/latest).
+2. Download Freefall-Windows-Rust-x64.zip and extract the complete folder.
+3. Double-click Start-Freefall.cmd, or run freefall.exe gui.
+4. Keep DirectML.dll beside freefall.exe. Begin with the simulated desktop and
+   fake:demo, then configure a provider in Settings.
 
-The [Windows build workflow](https://github.com/stefan578/freefall-windows/actions/workflows/windows-rust.yml)
-publishes a preview only after formatting, strict Clippy, native tests, release
-compilation and an offline fake-desktop smoke pass. A failed run has no release.
+Settings supports API keys in Windows Credential Manager and an installed Codex
+CLI. For Codex, select planner codex:default, decider local and your absolute
+codex.exe path. Leave the working folder blank to use Freefall's separate work
+folder. Codex uses its own configured provider and authentication; no Freefall
+API key is needed for this route. See [Codex setup](WINDOWS-RUST.md#codex-cli).
 
-## Port contributors
+The checked-in config.toml is a separate NVIDIA vision example. Load it with
+freefall.exe --config ./config.toml gui, or choose the NVIDIA preset in Settings.
+The standard launcher uses your saved user configuration.
 
-| Contributor | Role in this Windows Rust port |
+## Build on Windows
+
+Install Rust 1.100.0 for x86_64-pc-windows-msvc, Visual Studio C++ build tools and a
+Windows SDK. From the repository root:
+
+    cargo test --locked --workspace -- --test-threads=1
+    powershell -NoProfile -File scripts/build-windows-rust.ps1
+    ./dist/windows-rust/freefall.exe doctor
+    ./dist/windows-rust/freefall.exe run --fake --provider fake:demo --text 'Show me a dry run'
+
+Cargo.toml and Cargo.lock at the root define the native application workspace.
+The Windows workflow checks formatting, strict Clippy, native tests, optimized
+compilation and an offline desktop smoke before publishing a downloadable build.
+
+## Source layout
+
+| Path | Windows component |
 |---|---|
-| **[stefan578](https://github.com/stefan578) — Olivia** | Project owner, requirements, design decisions and application testing |
-| **OpenAI Codex — olliE** | AI-assisted Rust implementation, Windows integration, regression tests, packaging and documentation |
+| rust/app | Native GUI, tray, audio output, CLI and MCP transports |
+| rust/brain | Planner sessions, confirmations and local control |
+| rust/desktop | Desktop session boundary and overlays |
+| rust/runtime | TOML settings, providers, Codex CLI and speech engines |
+| clients | Shared Rust protocol, parsing, gates and Windows integration |
+| scripts | Windows builds and contribution measurements |
 
-The port's implementation credits are explicit. [Measured contributions](CONTRIBUTIONS.md)
-separate Rust source/tests, fixtures, dependency files and documentation against
-the exact upstream baseline. Added lines include ported patterns and tests; they
-are not a claim of personal typing or sole authorship.
+## Windows port credits
 
-GitHub's sidebar aggregates historical commit identities and can include the
-upstream authors and their tools. It is not a manually maintained team list.
-The table above identifies the collaborators for **this port**.
+| Contributor | Role |
+|---|---|
+| **[stefan578](https://github.com/stefan578) — Olivia** | Port owner, requirements, design decisions and application testing |
+| **OpenAI Codex — olliE** | AI-assisted Rust implementation, Windows integration, tests, packaging and documentation |
+| **DeepSeek** | Provider preset and model routing reference |
 
-## Build from source
+[Measured contributions](CONTRIBUTIONS.md) distinguish Rust code, fixtures,
+dependency data and documentation. GitHub's sidebar also includes authors from
+the preserved upstream commit history; this table identifies this port's
+collaborators.
 
-Windows x64, Rust 1.100.0, Visual Studio C++ build tools and a Windows SDK:
-
-```powershell
-powershell -NoProfile -File scripts/build-windows-rust.ps1
-./dist/windows-rust/freefall.exe doctor
-./dist/windows-rust/freefall.exe run --fake --provider fake:demo --text 'Show me a dry run'
-```
-
-See [Windows usage](WINDOWS-RUST.md), [configuration](CONFIGURATION.md),
-[current handoff](rust/HANDOFF.md), and [open parity work](rust/PARITY.md).
-Stop or Esc twice ends sharing and input. Ctrl+Space toggles voice recording.
-
-## Original project
-
-Based on `walidboulanouar/freefall` at
-`07f946267b24154658c5506bef07ae13e83a074e`. Original authors, source and Git
-history are preserved. Their MIT [LICENSE](LICENSE) remains in place.
-See [source provenance](UPSTREAM.md), [all credits](CONTRIBUTORS.md), and the
-[unchanged upstream README](docs/UPSTREAM-README.md).
+The original Freefall source and MIT attribution are preserved in the
+[archive branch](https://github.com/stefan578/freefall-windows/tree/archive/macos-upstream-and-history).
+The active main branch contains the Windows project. See [provenance](UPSTREAM.md),
+[all credits](CONTRIBUTORS.md) and the original [LICENSE](LICENSE).

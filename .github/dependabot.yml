@@ -1,6 +1,3 @@
-# Weekly, grouped update pull requests for the workflows' actions, the Python
-# pins (pyproject.toml, the CI tools' lock) and the Rust lock. Every bump still
-# passes the full merge gate (make ci) before it lands.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -14,19 +11,8 @@ updates:
       actions:
         patterns: ["*"]
 
-  - package-ecosystem: pip
-    directories: ["/", "/scripts/ci"]
-    schedule:
-      interval: weekly
-      day: monday
-    cooldown:
-      default-days: 14
-    groups:
-      python:
-        patterns: ["*"]
-
   - package-ecosystem: cargo
-    directory: /clients
+    directories: ["/", "/clients"]
     schedule:
       interval: weekly
       day: monday

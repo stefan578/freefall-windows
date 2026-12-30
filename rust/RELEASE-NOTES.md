@@ -1,31 +1,42 @@
-# Native Windows Rust preview
+# Freefall Windows Rust development preview
 
-Download `Freefall-Windows-Rust-x64.zip`, extract the complete folder and run
-`Start-Freefall.cmd`. Keep `DirectML.dll` beside `freefall.exe`.
+Download Freefall-Windows-Rust-x64.zip, extract the complete folder and double-click
+Start-Freefall.cmd. Keep DirectML.dll beside freefall.exe. This is an unsigned
+Windows 11 x64 development build.
 
-The native app includes its Rust planner, voice adapters, GUI and Windows backend.
-Python and Swift are not required to run this package. Full speech model weights
-are optional verified downloads; they are not bundled.
+The package includes the native Rust GUI, Windows capture and input backend,
+planner and decision adapters, TOML settings, voice adapters and local MCP tools.
+Python and Swift are not required. Full speech model weights are optional verified
+downloads and are not bundled.
 
-Start with the simulated desktop and `fake:demo`. It captures nothing and sends no
-mouse or keyboard input. Then configure a provider and review the sharing details.
+Begin with the simulated desktop and fake:demo. It captures nothing and sends no
+mouse or keyboard input. Configure a provider in Settings before a real session.
+Native clipboard support is enabled, including Ctrl+V in the API key field.
+Saved keys use Windows Credential Manager.
 
-This preview enables native clipboard support in the GUI, including Ctrl+V in
-the API key field. Keys saved through Settings use Windows Credential Manager.
+For an installed Codex CLI, choose planner codex:default and decider local. Supply
+the absolute codex.exe path, or use trusted automatic discovery. The CLI uses its
+own provider and login. This build fixes a false signed-out error for configured
+providers that explicitly require no OpenAI authentication. A custom provider can
+still return its own network or account error.
 
-Nested TOML configuration supports provider routing, environment overrides,
-capture exclusions and session limits. The package includes config.toml and
-CONFIGURATION.md, with a NVIDIA vision planner and local decision checks. Run
-`freefall.exe --config ./config.toml gui` to load that file, or use the NVIDIA
-preset in Settings. The standard launcher uses user configuration discovery.
-NVIDIA access requires an API key and is subject to account availability and
-service limits. Configuration loading and the application compile were checked
-locally; no live NVIDIA request or native clipboard interaction was exercised.
+The included config.toml is a NVIDIA vision example. Load it using
+freefall.exe --config ./config.toml gui, or choose the NVIDIA preset. The standard
+launcher uses saved user configuration. NVIDIA access needs a working account
+and API key and is subject to service limits.
 
-This is an unsigned development preview. Whole-application parity, real desktop
-input, physical microphone/audio devices, live provider accounts and full speech
-model inference remain unverified. See `rust/PARITY.md` and `rust/HANDOFF.md` in
-the source repository for the precise validation boundary.
+The active repository now opens as a Windows Rust project with a root Cargo
+workspace. Original macOS/Python source and history remain on
+archive/macos-upstream-and-history with their original license and credits.
 
-Port owner: stefan578 (Olivia). AI-assisted implementation: OpenAI Codex (olliE).
+Each published ZIP is built from its tag's source commit after the Windows
+workflow's format, strict Clippy, native tests, optimized build and offline
+fake-desktop smoke checks pass. Inspect that run for its exact validation result.
+Successful real model completion, real desktop input, physical audio devices,
+full speech inference and whole-application parity remain unverified. See
+rust/HANDOFF.md and rust/PARITY.md in the source repository.
+
+Windows port owner: stefan578 (Olivia).
+AI-assisted implementation: OpenAI Codex (olliE).
+Provider preset and model routing reference: DeepSeek.
 Original Freefall authors and MIT license are retained.

@@ -1,8 +1,10 @@
 mod audio;
+mod clipboard;
 mod mcp;
 mod mcp_http;
 mod platform;
 mod store;
+mod theme;
 mod ui;
 
 use std::io::{self, BufRead, Write};
@@ -443,6 +445,21 @@ fn doctor(config: &Config, ping: bool) -> Result<(), String> {
             "missing"
         }
     );
+    if freefall_runtime::config::canonical_vendor(vendor) == "codex" {
+        match freefall_runtime::codex::diagnose(config) {
+            Ok(info) => {
+                for line in info.lines() {
+                    println!("Codex CLI {line}");
+                }
+            }
+            Err(error) => {
+                println!("Codex CLI: unavailable ({error})");
+                if ping {
+                    return Err(error);
+                }
+            }
+        }
+    }
     println!("Python runtime: not used");
     println!("Dry run: {}", config.dry_run);
     println!(
@@ -476,65 +493,8 @@ fn doctor(config: &Config, ping: bool) -> Result<(), String> {
 }
 
 fn models(config: &Config) -> Result<(), String> {
-    use std::io::Read;
-    let vendor =
-        freefall_runtime::config::canonical_vendor(config.provider.split(':').next().unwrap_or(""));
-    if vendor == "fake" {
-        println!("fake:demo");
-        return Ok(());
-    }
-    if vendor == "codex" {
-        return Err("Codex selects models through its installed app-server; use the Codex model selector, then set provider = codex:MODEL.".into());
-    }
-    let url = format!("{}/models", config.base_url(vendor)?.trim_end_matches('/'));
-    let client = reqwest::blocking::Client::builder()
-        .timeout(Duration::from_secs(30))
-        .redirect(reqwest::redirect::Policy::none())
-        .no_proxy()
-        .build()
-        .map_err(|e| e.to_string())?;
-    let mut request = client.get(url);
-    let settings = config.provider_settings(vendor)?;
-    if settings.require_key {
-        let key = config
-            .api_key(vendor)?
-            .ok_or("model listing requires the configured provider credential")?;
-        request = match vendor {
-            "anthropic" => request
-                .header("x-api-key", key)
-                .header("anthropic-version", "2023-06-01"),
-            "gemini" => request.header("x-goog-api-key", key),
-            _ => request.bearer_auth(key),
-        };
-    }
-    let response = request.send().map_err(|_| "model listing request failed")?;
-    if !response.status().is_success() {
-        return Err(format!("model listing HTTP {}", response.status()));
-    }
-    let mut body = Vec::new();
-    response
-        .take(16 * 1024 * 1024 + 1)
-        .read_to_end(&mut body)
-        .map_err(|_| "model listing read failed")?;
-    if body.len() > 16 * 1024 * 1024 {
-        return Err("model listing exceeds 16 MiB".into());
-    }
-    let value: Value = serde_json::from_slice(&body).map_err(|_| "model listing was not JSON")?;
-    if let Some(data) = value["data"]
-        .as_array()
-        .or_else(|| value["models"].as_array())
-    {
-        for model in data {
-            if let Some(id) = model["id"].as_str().or_else(|| model["name"].as_str()) {
-                let id = id.strip_prefix("models/").unwrap_or(id);
-                if id.len() > 256 || id.chars().any(char::is_control) {
-                    continue;
-                }
-                println!("{vendor}:{id}");
-            }
-        }
-    } else {
-        return Err("endpoint did not return a supported model list".into());
+    for model in providers::list_models(config)? {
+        println!("{model}");
     }
     Ok(())
 }

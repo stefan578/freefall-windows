@@ -1,7 +1,9 @@
 //! Native runtime shared by the Windows desktop app and brain.
 
+pub mod addressed;
+mod addressed_data;
 pub mod audio;
-mod codex;
+pub mod codex;
 pub mod config;
 pub mod credentials;
 mod decision_patterns;

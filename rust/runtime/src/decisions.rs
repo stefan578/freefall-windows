@@ -798,14 +798,7 @@ fn liquid_with_done(
 }
 
 fn local_answers(qs: &[Question], prompt: &str) -> Result<Value, String> {
-    let words = |s: &str| {
-        s.to_lowercase()
-            .split(|c: char| !c.is_alphanumeric())
-            .filter(|s| !s.is_empty())
-            .map(str::to_owned)
-            .collect::<BTreeSet<_>>()
-    };
-    let evidence = words(prompt);
+    let evidence = crate::addressed::choice_words(prompt);
     let mut rows = Vec::new();
     for q in qs {
         let mut answer =
@@ -815,6 +808,9 @@ fn local_answers(qs: &[Question], prompt: &str) -> Result<Value, String> {
                 answer["probability"] = match q.name.as_str() {
                     "step_done" => Value::Null,
                     "needs_replan" => json!(0.1),
+                    "addressed_to_agent" => {
+                        json!(crate::addressed::addressed_probability(prompt))
+                    }
                     _ => json!(0.5),
                 }
             }
@@ -822,21 +818,25 @@ fn local_answers(qs: &[Question], prompt: &str) -> Result<Value, String> {
                 let weights: Vec<_> = q
                     .options
                     .iter()
-                    .map(|o| words(o).intersection(&evidence).count() as f64 + 0.01)
+                    .map(|o| {
+                        let hits = crate::addressed::choice_words(o)
+                            .intersection(&evidence)
+                            .count() as f64;
+                        hits + 0.01
+                    })
                     .collect();
                 let total: f64 = weights.iter().sum();
-                let best = weights
-                    .iter()
-                    .enumerate()
-                    .fold(0, |best, (i, &v)| if v > weights[best] { i } else { best });
-                answer["choice"] = json!(q.options[best]);
-                answer["probabilities"] = Value::Object(
-                    q.options
-                        .iter()
-                        .zip(weights)
-                        .map(|(o, w)| (o.clone(), json!(w / total)))
-                        .collect(),
-                );
+                let mut probabilities = Map::new();
+                let mut best: Option<(usize, f64)> = None;
+                for (i, (option, &weight)) in q.options.iter().zip(&weights).enumerate() {
+                    let share = if total > 0.0 { weight / total } else { 0.0 };
+                    probabilities.insert(option.clone(), json!(share));
+                    if best.is_none_or(|(_, top)| weight > top) {
+                        best = Some((i, weight));
+                    }
+                }
+                answer["choice"] = best.map_or(Value::Null, |(i, _)| json!(q.options[i]));
+                answer["probabilities"] = Value::Object(probabilities);
             }
             _ => {
                 answer["score"] = json!(crate::local_decisions::risk_level(prompt, q.levels.len()));

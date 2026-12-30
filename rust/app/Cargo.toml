@@ -19,6 +19,7 @@ freefall-protocol.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 eframe = { version = "=0.38.1", default-features = false, features = ["clipboard", "default_fonts", "glow"] }
+arboard = "=3.7.0"
 clap = { version = "=4.6.10", features = ["derive"] }
 ctrlc = "=3.5.4"
 cpal = "=0.18.2"

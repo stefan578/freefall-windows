@@ -301,6 +301,7 @@ fn controller_task_views_preserve_needs_input_and_failed_outcomes() {
             provider: "openai-compatible:test".into(),
             ..Config::default()
         };
+        config.max_turns = 1;
         config.base_urls.insert("openai-compatible".into(), url);
         let path = control_path();
         let root = path.parent().unwrap().parent().unwrap().to_owned();
@@ -348,6 +349,11 @@ fn controller_task_views_preserve_needs_input_and_failed_outcomes() {
         .unwrap();
         assert_eq!(resumed["state"], "active");
         assert!(resumed["outcome"].is_null());
+        assert_eq!(resumed["completion_verified"], false);
+        assert_eq!(
+            resumed["turns"], 1,
+            "reactivation restarted the step budget"
+        );
         provider.join().unwrap();
         brain.shutdown();
         std::fs::remove_dir_all(root).unwrap();

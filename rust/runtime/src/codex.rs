@@ -283,8 +283,25 @@ fn launch_args(
             .ok_or("cannot safely disable a configured Codex MCP server")?;
         disabled.insert(name.to_owned());
     }
+    let provider = config
+        .extra
+        .get("codex_provider")
+        .and_then(toml::Value::as_str)
+        .map(str::trim)
+        .filter(|name| !name.is_empty())
+        .unwrap_or("openai");
+    if provider.len() > 100
+        || !provider
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || b"_-".contains(&c))
+    {
+        return Err("codex_provider contains unsupported characters".into());
+    }
     let mut args = vec!["app-server".into()];
     args.extend(flags);
+    // -c wins over the user's config.toml; the ChatGPT login lives under the
+    // built-in "openai" provider even when a relay is configured as model_provider.
+    args.extend(["-c".into(), format!("model_provider=\"{provider}\"")]);
     args.extend(["-c".into(), "web_search=\"disabled\"".into()]);
     for name in &disabled {
         args.extend(["-c".into(), format!("mcp_servers.{name}.enabled=false")]);
@@ -394,7 +411,12 @@ impl Rpc {
             let value = self.receive(deadline, cancel)?;
             if value["id"] == id && value.get("method").is_none() {
                 if value.get("error").is_some() {
-                    return Err(format!("Codex {method} failed"));
+                    let detail = clean_detail(value["error"]["message"].as_str().unwrap_or(""));
+                    return Err(if detail.is_empty() {
+                        format!("Codex {method} failed")
+                    } else {
+                        format!("Codex {method} failed: {detail}")
+                    });
                 }
                 return Ok(value["result"].clone());
             }
@@ -451,6 +473,128 @@ fn validate_account(account: &Value) -> Result<(), String> {
     Ok(())
 }
 
+/// Longer provider bodies can be multi-line HTML or binary noise; keep the
+/// first readable line so the GUI status stays usable.
+fn clean_detail(raw: &str) -> String {
+    raw.lines()
+        .map(str::trim)
+        .find(|line| !line.is_empty())
+        .map(|line| line.chars().filter(|c| !c.is_control()).take(280).collect())
+        .unwrap_or_default()
+}
+
+fn model_list(
+    rpc: &mut Rpc,
+    deadline: Instant,
+    cancel: &AtomicBool,
+) -> Option<Vec<(String, bool)>> {
+    let mut out = Vec::new();
+    let mut cursor = Value::Null;
+    for _ in 0..10 {
+        let mut params = json!({});
+        if !cursor.is_null() {
+            params["cursor"] = cursor.clone();
+        }
+        let page = rpc.request("model/list", params, deadline, cancel).ok()?;
+        for model in page["data"].as_array()? {
+            if let Some(id) = model["id"]
+                .as_str()
+                .or_else(|| model["model"].as_str())
+                .filter(|id| !id.is_empty() && id.len() <= 256)
+            {
+                out.push((id.to_owned(), model["isDefault"].as_bool() == Some(true)));
+            }
+        }
+        cursor = page["nextCursor"].clone();
+        if cursor.is_null() || cursor == "" {
+            break;
+        }
+    }
+    (!out.is_empty()).then_some(out)
+}
+
+fn resolve_model(
+    requested: &str,
+    models: Option<&[(String, bool)]>,
+) -> Result<Option<String>, String> {
+    let requested = requested.trim();
+    if requested.is_empty() || requested == "default" {
+        return Ok(models.and_then(|list| {
+            list.iter()
+                .find(|(_, default)| *default)
+                .or_else(|| list.first())
+                .map(|(id, _)| id.clone())
+        }));
+    }
+    if let Some(list) = models {
+        if list.iter().any(|(id, _)| id == requested) {
+            return Ok(Some(requested.to_owned()));
+        }
+        let names = list
+            .iter()
+            .map(|(id, _)| id.as_str())
+            .collect::<Vec<_>>()
+            .join(", ");
+        return Err(format!(
+            "Codex CLI model '{requested}' is not available for this login; use one of: {names}"
+        ));
+    }
+    Ok(Some(requested.to_owned()))
+}
+
+/// Start the installed app-server and report login/model state without
+/// sending a turn. Used by `doctor` and the GUI Test connection button.
+pub fn diagnose(config: &Config) -> Result<String, String> {
+    let cancel = AtomicBool::new(false);
+    let path = executable(config, &cancel)?;
+    let (args, _) = launch_args(&path, config, &cancel)?;
+    let mut rpc = Rpc::start(&path, &args, config)?;
+    let deadline = Instant::now() + Duration::from_secs(config.request_timeout_seconds.min(20));
+    rpc.request(
+        "initialize",
+        json!({"clientInfo":{"name":"freefall","title":"Freefall","version":env!("CARGO_PKG_VERSION")},"capabilities":{"experimentalApi":true}}),
+        deadline,
+        &cancel,
+    )?;
+    rpc.send(&json!({"method":"initialized"}))?;
+    let account = rpc.request("account/read", json!({}), deadline, &cancel)?;
+    validate_account(&account)?;
+    let account_text = match account["account"]["type"].as_str() {
+        Some("chatgpt") => match account["account"]["email"].as_str() {
+            Some(email) => format!("ChatGPT ({email})"),
+            None => "ChatGPT".into(),
+        },
+        Some("apiKey") | Some("api_key") => "API key".into(),
+        Some(other) => other.to_owned(),
+        None => "no OpenAI login required by this provider".into(),
+    };
+    let models = model_list(&mut rpc, deadline, &cancel);
+    let requested = config
+        .provider
+        .split_once(':')
+        .map(|(_, m)| m)
+        .unwrap_or("");
+    let resolved = resolve_model(requested, models.as_deref())?;
+    Ok(format!(
+        "binary: {}\naccount: {account_text}\nmodel: {}{}\nmodels: {}",
+        path.display(),
+        resolved.as_deref().unwrap_or("app-server default"),
+        if requested.is_empty() || requested == "default" {
+            " (auto)"
+        } else {
+            ""
+        },
+        models
+            .as_deref()
+            .map(|list| list
+                .iter()
+                .map(|(id, _)| id.as_str())
+                .collect::<Vec<_>>()
+                .join(", "))
+            .unwrap_or_else(|| "not listed".into())
+    ))
+}
+
 pub(crate) fn complete(
     config: &Config,
     messages: &[Message],
@@ -500,12 +644,13 @@ pub(crate) fn complete(
         .join("\n\n");
     let tool = json!({"type":"function","name":"freefall_commands","description":"Hand Freefall command lines to its safety gate. Post no input yourself.","inputSchema":{"type":"object","properties":{"lines":{"type":"array","items":{"type":"string"},"minItems":1,"maxItems":24}},"required":["lines"],"additionalProperties":false}});
     let mut params = json!({"baseInstructions":format!("You are running inside Freefall. Your only tool is freefall_commands. Return this turn's command lines through that tool, then end the turn.\n\n{system}"),"sandbox":"read-only","approvalPolicy":"never","ephemeral":true,"dynamicTools":[tool],"config":{"web_search":"disabled"},"serviceName":"freefall"});
-    let model = config
+    let requested_model = config
         .provider
         .split_once(':')
         .map(|(_, m)| m)
         .unwrap_or("");
-    if !matches!(model, "" | "default") {
+    let models = model_list(&mut rpc, deadline, cancel);
+    if let Some(model) = resolve_model(requested_model, models.as_deref())? {
         params["model"] = json!(model);
     }
     let started = rpc.request("thread/start", params, deadline, cancel)?;
@@ -608,14 +753,31 @@ pub(crate) fn complete(
                     }
                 }
                 "error" if params["willRetry"] != true => {
-                    return Err("Codex reported a turn error".into());
+                    let detail = clean_detail(
+                        params["error"]["message"]
+                            .as_str()
+                            .or_else(|| params["error"]["additionalDetails"].as_str())
+                            .or_else(|| params["error"].as_str())
+                            .unwrap_or(""),
+                    );
+                    return Err(if detail.is_empty() {
+                        "Codex reported a turn error".into()
+                    } else {
+                        format!("Codex reported a turn error: {detail}")
+                    });
                 }
                 "error" => chat.clear(),
                 "turn/completed" => {
                     if params["turn"]["status"] == "failed"
                         || params["turn"]["status"] == "interrupted"
                     {
-                        return Err("Codex turn failed or was interrupted".into());
+                        let detail =
+                            clean_detail(params["turn"]["error"]["message"].as_str().unwrap_or(""));
+                        return Err(if detail.is_empty() {
+                            "Codex turn failed or was interrupted".into()
+                        } else {
+                            format!("Codex turn failed: {detail}")
+                        });
                     }
                     break;
                 }
@@ -676,5 +838,31 @@ mod tests {
         );
         assert!(freefall_lines(&json!({"lines":["press tab\npress return"]})).is_err());
         assert!(freefall_lines(&json!({"lines":[]})).is_err());
+    }
+
+    #[test]
+    fn model_resolution_prefers_default_and_rejects_unknown_models() {
+        let models = vec![
+            ("gpt-6-luna".to_owned(), true),
+            ("gpt-5.6-luna".to_owned(), false),
+        ];
+        assert_eq!(
+            resolve_model("default", Some(&models)).unwrap().as_deref(),
+            Some("gpt-6-luna")
+        );
+        assert_eq!(
+            resolve_model("gpt-5.6-luna", Some(&models))
+                .unwrap()
+                .as_deref(),
+            Some("gpt-5.6-luna")
+        );
+        let error = resolve_model("gpt-6.3-astra", Some(&models)).unwrap_err();
+        assert!(error.contains("gpt-6.3-astra"));
+        assert!(error.contains("gpt-6-luna"));
+        assert_eq!(resolve_model("default", None).unwrap(), None);
+        assert_eq!(
+            resolve_model("custom", None).unwrap().as_deref(),
+            Some("custom")
+        );
     }
 }

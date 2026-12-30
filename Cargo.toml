@@ -1,0 +1,33 @@
+[workspace]
+resolver = "3"
+members = ["rust/runtime", "rust/brain", "rust/desktop", "rust/app"]
+exclude = ["clients"]
+
+[workspace.package]
+version = "0.4.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+freefall-runtime = { path = "rust/runtime" }
+freefall-brain = { path = "rust/brain" }
+freefall-desktop-core = { path = "rust/desktop" }
+freefall-client-core = { path = "clients/core" }
+freefall-protocol = { path = "clients/protocol" }
+freefall-lines = { path = "clients/brain/lines" }
+freefall-windows = { path = "clients/windows" }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+
+[profile.dev.package.fancy-regex]
+opt-level = 3
+
+[profile.dev.package.regex-automata]
+opt-level = 3

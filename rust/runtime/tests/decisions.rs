@@ -265,6 +265,47 @@ fn local_score_api_uses_reference_risk_levels() {
 }
 
 #[test]
+fn local_choice_and_predicate_answers_use_addressed_tables() {
+    let c = Config::default();
+    let questions = json!([
+        {"name":"step_done","kind":"predicate"},
+        {"name":"needs_replan","kind":"predicate"},
+        {"name":"addressed_to_agent","kind":"predicate"},
+        {"name":"other","kind":"predicate"},
+        {"name":"target","kind":"choice","options":["save draft","send invoice","open settings"]}
+    ]);
+    let prompt = "Please send the invoice to the client.";
+    let answers = decisions::decide(&c, &questions, prompt, None, &AtomicBool::new(false)).unwrap();
+    assert_eq!(answers[0]["probability"], Value::Null);
+    assert_eq!(answers[1]["probability"], 0.1);
+    assert_eq!(
+        answers[2]["probability"],
+        freefall_runtime::addressed::addressed_probability(prompt)
+    );
+    assert_eq!(answers[3]["probability"], 0.5);
+    assert_eq!(answers[4]["choice"], "send invoice");
+    let probs = answers[4]["probabilities"].as_object().unwrap();
+    assert_eq!(probs.len(), 3);
+    let total: f64 = probs.values().map(|v| v.as_f64().unwrap()).sum();
+    assert!((total - 1.0).abs() < 1e-12);
+    assert!((probs["send invoice"].as_f64().unwrap() - 2.01 / 2.03).abs() < 1e-12);
+    assert_eq!(answers[4]["backend"], "local");
+
+    // No option word in the evidence: every option gets the 0.01 floor, first wins the tie.
+    let tie = decisions::decide(
+        &c,
+        &json!([{"name":"target","kind":"choice","options":["alpha","beta"]}]),
+        "zzz",
+        None,
+        &AtomicBool::new(false),
+    )
+    .unwrap();
+    assert_eq!(tie[0]["choice"], "alpha");
+    assert_eq!(tie[0]["probabilities"]["alpha"], 0.5);
+    assert_eq!(tie[0]["probabilities"]["beta"], 0.5);
+}
+
+#[test]
 fn ordinary_registered_models_share_the_planner_chat_client() {
     let answer = json!({"answers":[{"name":"risk","type":"score","score":2}]}).to_string();
     let (base, rx, worker) = fixture(vec![(

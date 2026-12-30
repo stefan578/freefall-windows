@@ -2,22 +2,23 @@
 param([switch]$DebugBuild, [switch]$SkipTests, [string]$OutputDirectory)
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$manifest = Join-Path $repoRoot "rust/Cargo.toml"
+$manifest = Join-Path $repoRoot "Cargo.toml"
+$targetDirectory = Join-Path $repoRoot "rust/target"
 if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) { throw "Install Rust for x86_64-pc-windows-msvc and the Visual Studio C++ build tools." }
 if ($PSVersionTable.PSEdition -eq "Core" -and -not $IsWindows) { throw "This package is built on Windows." }
 if (-not $OutputDirectory) { $OutputDirectory = Join-Path $repoRoot "dist/windows-rust" }
 $OutputDirectory = [System.IO.Path]::GetFullPath($OutputDirectory)
 if (-not $SkipTests) {
-    & cargo test --manifest-path $manifest --locked --workspace -- --test-threads=1
+    & cargo test --manifest-path $manifest --target-dir $targetDirectory --locked --workspace -- --test-threads=1
     if ($LASTEXITCODE -ne 0) { throw "Rust tests failed." }
 }
-$buildArgs = @("build", "--manifest-path", $manifest, "--locked", "-p", "freefall-app", "--bin", "freefall")
+$buildArgs = @("build", "--manifest-path", $manifest, "--target-dir", $targetDirectory, "--locked", "-p", "freefall-app", "--bin", "freefall")
 $profile = "debug"
 if (-not $DebugBuild) { $buildArgs += "--release"; $profile = "release" }
 & cargo @buildArgs
 if ($LASTEXITCODE -ne 0) { throw "Rust build failed." }
 New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
-$binary = Join-Path $repoRoot "rust/target/$profile/freefall.exe"
+$binary = Join-Path $targetDirectory "$profile/freefall.exe"
 Copy-Item -LiteralPath $binary -Destination (Join-Path $OutputDirectory "freefall.exe") -Force
 $runtimeDirectory = Split-Path -Parent $binary
 Get-ChildItem -LiteralPath $runtimeDirectory -Filter "*.dll" -File | ForEach-Object {
