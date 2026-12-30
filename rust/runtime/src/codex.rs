@@ -444,6 +444,13 @@ fn freefall_lines(value: &Value) -> Result<Vec<String>, String> {
         .collect()
 }
 
+fn validate_account(account: &Value) -> Result<(), String> {
+    if account["account"].is_null() && account["requiresOpenaiAuth"] != false {
+        return Err("Codex is signed out; run codex login and sign in with ChatGPT".into());
+    }
+    Ok(())
+}
+
 pub(crate) fn complete(
     config: &Config,
     messages: &[Message],
@@ -457,9 +464,7 @@ pub(crate) fn complete(
     rpc.request("initialize",json!({"clientInfo":{"name":"freefall","title":"Freefall","version":env!("CARGO_PKG_VERSION")},"capabilities":{"experimentalApi":true}}),deadline,cancel)?;
     rpc.send(&json!({"method":"initialized"}))?;
     let account = rpc.request("account/read", json!({}), deadline, cancel)?;
-    if account["account"].is_null() {
-        return Err("Codex is signed out; run codex login and sign in with ChatGPT".into());
-    }
+    validate_account(&account)?;
     let mut cursor = Value::Null;
     for page in 0..50 {
         let mut params = json!({"detail":"toolsAndAuthOnly"});
@@ -639,6 +644,28 @@ pub(crate) fn complete(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn account_preflight_accepts_providers_that_explicitly_need_no_openai_login() {
+        assert!(validate_account(&json!({"account":null,"requiresOpenaiAuth":false})).is_ok());
+        assert!(
+            validate_account(&json!({"account":{"type":"chatgpt"},"requiresOpenaiAuth":true}))
+                .is_ok()
+        );
+    }
+
+    #[test]
+    fn account_preflight_blocks_missing_accounts_when_auth_is_required_or_unknown() {
+        for account in [
+            json!({"account":null,"requiresOpenaiAuth":true}),
+            json!({"account":null}),
+            json!({"account":null,"requiresOpenaiAuth":null}),
+            json!({"account":null,"requiresOpenaiAuth":"false"}),
+            json!({}),
+        ] {
+            assert!(validate_account(&account).is_err());
+        }
+    }
+
     #[test]
     fn commands_are_bounded_and_not_reconstructed() {
         assert_eq!(
