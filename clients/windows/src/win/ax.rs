@@ -121,6 +121,7 @@ impl uia::Cached for CachedElement {
 pub struct WinAx {
     /// Background mode (#747): focus-stealing UIA actions are refused.
     background: bool,
+    hidden_apps: Vec<String>,
     uia: IUIAutomation,
     cache: IUIAutomationCacheRequest,
     /// Live elements of the last read, indexed by `UiaElement::handle`.
@@ -130,6 +131,10 @@ pub struct WinAx {
 
 impl WinAx {
     pub fn new(background: bool) -> Result<WinAx, String> {
+        Self::with_hidden_apps(background, Vec::new())
+    }
+
+    pub fn with_hidden_apps(background: bool, hidden_apps: Vec<String>) -> Result<WinAx, String> {
         // SAFETY: COM is initialized (MTA) by win::init.
         unsafe {
             let uia: IUIAutomation =
@@ -148,6 +153,7 @@ impl WinAx {
                 .map_err(err("tree filter"))?;
             Ok(WinAx {
                 background,
+                hidden_apps,
                 uia,
                 cache,
                 store: Vec::new(),
@@ -249,6 +255,9 @@ impl Accessibility for WinAx {
             .collect();
         let classes: Vec<(isize, &str)> = classes.iter().map(|(h, c)| (*h, c.as_str())).collect();
         for hwnd in winlist::ax_windows(&classes) {
+            if probe::is_hidden_window(hwnd, &self.hidden_apps) {
+                continue;
+            }
             // A Store app is read from its CoreWindow: the frame around it
             // belongs to the frame host, and to_ax drops other processes' nodes.
             let (pid, root) = probe::owner_of(probe::hwnd(hwnd));
@@ -263,6 +272,9 @@ impl Accessibility for WinAx {
             let mut read = |e: &CachedElement, under_password| self.read(e, under_password);
             let root = CachedElement(root, focus);
             if let Some(mut e) = uia::read_subtree(&root, false, 0, None, &mut budget, &mut read) {
+                if probe::is_hidden_window(hwnd, &self.hidden_apps) {
+                    continue;
+                }
                 map_rects(&mut e, region, frame);
                 self.last.push(e);
             }

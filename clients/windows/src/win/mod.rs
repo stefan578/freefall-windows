@@ -170,9 +170,22 @@ pub fn spawn_alone(cmd: &mut std::process::Command) -> std::io::Result<()> {
 /// Capture, UI Automation, input and the process probe. `target` is the
 /// bound instance in Private mode; None for full screen.
 pub fn backends(target: Option<TargetBinding>, background: bool) -> Result<Backends, String> {
+    backends_with_capture(target, background, 70, Vec::new())
+}
+
+pub fn backends_with_capture(
+    target: Option<TargetBinding>,
+    background: bool,
+    jpeg_quality: u8,
+    hidden_apps: Vec<String>,
+) -> Result<Backends, String> {
     Ok(Backends {
-        capture: Box::new(capture::WinCapture::new(target)?),
-        ax: Box::new(ax::WinAx::new(background)?),
+        capture: Box::new(capture::WinCapture::with_options(
+            target,
+            jpeg_quality,
+            hidden_apps.clone(),
+        )?),
+        ax: Box::new(ax::WinAx::with_hidden_apps(background, hidden_apps)?),
         input: Box::new(input::WinInput::default()),
         probe: Box::new(probe::WinProbe),
     })

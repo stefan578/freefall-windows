@@ -6,7 +6,9 @@
 //! time (GetProcessTimes); a process counts as alive only while a zero-timeout
 //! wait on its handle times out (win/probe.rs), never from its exit time.
 
-use freefall_client_core::privacy::{TargetBinding, WindowInfo, is_password_manager, visible_vaults_for};
+use freefall_client_core::privacy::{
+    TargetBinding, WindowInfo, is_hidden_app, is_password_manager, visible_vaults_for,
+};
 
 /// Which monitor streams a re-enumerated layout invalidates (#748), pure:
 /// a stream (keyed by -(display index + 1)) survives only when its monitor
@@ -215,6 +217,31 @@ pub fn password_manager_rects(
     title: &dyn Fn(isize) -> String,
 ) -> Vec<[f64; 4]> {
     password_manager_rects_for(raws, None, exe, title)
+}
+
+/// Explicit hidden apps use the same pre/post-grab occlusion rules as vaults.
+/// A window whose process cannot be identified is covered while filters are on.
+pub fn hidden_app_rects_for(
+    raws: &[RawWindow],
+    target_pid: Option<u32>,
+    patterns: &[String],
+    exe: &dyn Fn(u32) -> Option<String>,
+    title: &dyn Fn(isize) -> String,
+) -> Vec<[f64; 4]> {
+    if patterns.is_empty() {
+        return Vec::new();
+    }
+    visible_vaults_for(
+        raws,
+        |w| {
+            let (pid, _) = owner(w);
+            w.on_screen() && exe(pid).is_none_or(|path| is_hidden_app(&path, &title(w.hwnd), patterns))
+        },
+        |w| w.on_screen() && !w.see_through && !w.excluded_from_capture,
+        |w| target_pid.is_some_and(|pid| owner(w).0 == pid),
+        target_pid.is_some(),
+        RawWindow::rect,
+    )
 }
 
 /// The target's windows to capture in Private mode, bottom first (paint
@@ -590,6 +617,42 @@ mod tests {
             bounds,
             ..Default::default()
         }
+    }
+
+    #[test]
+    fn hidden_apps_match_titles_and_preserve_private_target_masking() {
+        let raws = vec![raw(1, 10, [0, 0, 800, 600]), raw(2, 11, [100, 100, 500, 400])];
+        let exe = |pid| Some(format!("app{pid}.exe"));
+        let title = |hwnd| {
+            if hwnd == 2 {
+                "Private Document".into()
+            } else {
+                String::new()
+            }
+        };
+        let patterns = vec!["private document".into()];
+        assert!(hidden_app_rects_for(&raws, None, &patterns, &exe, &title).is_empty());
+        assert_eq!(
+            hidden_app_rects_for(&raws, Some(11), &patterns, &exe, &title),
+            vec![[100.0, 100.0, 400.0, 300.0]]
+        );
+        assert!(hidden_app_rects_for(&raws, Some(11), &[], &exe, &title).is_empty());
+    }
+
+    #[test]
+    fn hidden_apps_cover_unreadable_owners_and_see_through_overlays() {
+        let raws = vec![
+            RawWindow {
+                see_through: true,
+                ..raw(1, 10, [0, 0, 800, 600])
+            },
+            raw(2, 11, [100, 100, 500, 400]),
+        ];
+        let exe = |pid| (pid == 10).then(|| "overlay.exe".into());
+        assert_eq!(
+            hidden_app_rects_for(&raws, None, &["vault".into()], &exe, &|_| String::new()),
+            vec![[100.0, 100.0, 400.0, 300.0]]
+        );
     }
 
     #[test]

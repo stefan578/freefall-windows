@@ -1,13 +1,16 @@
 //! Streaming provider adapters. Network replies are data, never executable code.
 
 use std::collections::BTreeMap;
-use std::io::{BufRead, BufReader, Read};
+use std::future::Future;
+use std::io::Read;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::{self, RecvTimeoutError, SyncSender};
+use std::sync::mpsc::{self, RecvTimeoutError, SyncSender, TrySendError};
+use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
 use base64::Engine;
-use reqwest::blocking::{Client, RequestBuilder};
+use reqwest::blocking::Client as BlockingClient;
+use reqwest::{Client, RequestBuilder};
 use serde_json::{Value, json};
 
 use crate::Config;
@@ -36,16 +39,90 @@ struct Request {
     builder: RequestBuilder,
     protocol: Protocol,
     image_size: (u32, u32),
+    secrets: Vec<String>,
 }
 
-pub(crate) fn http_client(config: &Config) -> Result<Client, String> {
-    Client::builder()
+pub(crate) fn http_client(config: &Config) -> Result<BlockingClient, String> {
+    BlockingClient::builder()
         .timeout(Duration::from_secs(config.request_timeout_seconds))
         .connect_timeout(Duration::from_secs(config.request_timeout_seconds.min(20)))
         .redirect(reqwest::redirect::Policy::none())
         .user_agent(concat!("Freefall/", env!("CARGO_PKG_VERSION")))
         .build()
         .map_err(|_| "cannot initialize provider HTTP client".into())
+}
+
+pub(crate) fn async_http_client() -> Result<Client, String> {
+    static CLIENT: OnceLock<Result<Client, String>> = OnceLock::new();
+    CLIENT
+        .get_or_init(|| {
+            Client::builder()
+                .connect_timeout(Duration::from_secs(20))
+                .redirect(reqwest::redirect::Policy::none())
+                .user_agent(concat!("Freefall/", env!("CARGO_PKG_VERSION")))
+                .build()
+                .map_err(|_| "cannot initialize asynchronous provider HTTP client".to_owned())
+        })
+        .clone()
+}
+
+pub(crate) struct HttpTask(tokio::task::AbortHandle);
+
+impl Drop for HttpTask {
+    fn drop(&mut self) {
+        self.0.abort();
+    }
+}
+
+pub(crate) fn spawn_http(
+    future: impl Future<Output = ()> + Send + 'static,
+) -> Result<HttpTask, String> {
+    static RUNTIME: OnceLock<Result<tokio::runtime::Runtime, String>> = OnceLock::new();
+    static SLOTS: OnceLock<Arc<tokio::sync::Semaphore>> = OnceLock::new();
+    let runtime = RUNTIME
+        .get_or_init(|| {
+            tokio::runtime::Builder::new_multi_thread()
+                .worker_threads(2)
+                .enable_all()
+                .build()
+                .map_err(|_| "cannot start provider HTTP runtime".to_owned())
+        })
+        .as_ref()
+        .map_err(Clone::clone)?;
+    let permit = SLOTS
+        .get_or_init(|| Arc::new(tokio::sync::Semaphore::new(8)))
+        .clone()
+        .try_acquire_owned()
+        .map_err(|_| "provider request limit reached".to_owned())?;
+    let task = runtime.spawn(async move {
+        let _permit = permit;
+        future.await;
+    });
+    Ok(HttpTask(task.abort_handle()))
+}
+
+pub(crate) async fn async_bounded_bytes(
+    mut response: reqwest::Response,
+    maximum: usize,
+) -> Result<Vec<u8>, String> {
+    if response
+        .content_length()
+        .is_some_and(|size| size > maximum as u64)
+    {
+        return Err("provider response exceeded its size limit".into());
+    }
+    let mut bytes = Vec::new();
+    while let Some(chunk) = response
+        .chunk()
+        .await
+        .map_err(|_| "provider response read failed".to_owned())?
+    {
+        if bytes.len().saturating_add(chunk.len()) > maximum {
+            return Err("provider response exceeded its size limit".into());
+        }
+        bytes.extend_from_slice(&chunk);
+    }
+    Ok(bytes)
 }
 
 fn spec(config: &Config) -> Result<(&str, &str), String> {
@@ -80,6 +157,9 @@ pub fn complete(
 ) -> Result<String, String> {
     config.validate()?;
     checked(cancel)?;
+    if !config.planner_enabled {
+        return Err("planner is disabled in configuration".into());
+    }
     let (vendor, model) = spec(config)?;
     if vendor == "fake" {
         let result = match model {
@@ -111,7 +191,7 @@ pub fn complete(
     loop {
         checked(cancel)?;
         let request = build_request(config, messages, low_reasoning, drop_thinking)?;
-        match stream_request(request, config, cancel, on_delta) {
+        match stream_request(request, cancel, on_delta) {
             Err(StreamError {
                 status: Some(400),
                 reason,
@@ -299,16 +379,12 @@ fn build_request(
         "anthropic" | "claude" => Protocol::Anthropic,
         "gemini" | "google" => Protocol::Gemini,
         "gemini-computer-use" => Protocol::GeminiComputer,
-        "openrouter" | "deepseek" | "vercel" | "openai-compatible" | "ollama" | "lmstudio"
-        | "vllm" => Protocol::Chat,
-        _ => return Err(format!("unknown provider vendor {vendor}")),
+        _ => {
+            config.provider_settings(canonical)?;
+            Protocol::Chat
+        }
     };
     let key = config.api_key(canonical)?;
-    if key.is_none() && !matches!(vendor, "openai-compatible" | "ollama" | "lmstudio" | "vllm") {
-        return Err(format!(
-            "no API key for {canonical}; save it in Settings > Models or set its environment variable"
-        ));
-    }
     let base = config.base_url(canonical)?;
     let system = messages
         .iter()
@@ -322,26 +398,14 @@ fn build_request(
         .filter_map(|i| dimensions(i))
         .next_back()
         .unwrap_or((1000, 1000));
-    let client = http_client(config)?;
+    let client = async_http_client()?;
     let (endpoint, payload) = match protocol {
         Protocol::Responses => (
             format!("{base}/responses"),
-            json!({"model":model,"input":messages_for(messages,protocol),"stream":true,"store":false,"max_output_tokens":config.max_tokens}),
+            json!({"model":model,"input":messages_for(messages,protocol),"stream":true,"store":false,"max_output_tokens":config.max_tokens,"temperature":config.temperature}),
         ),
         Protocol::Anthropic => {
-            let low = model.to_ascii_lowercase();
-            let generation = low
-                .split("claude-")
-                .nth(1)
-                .unwrap_or("")
-                .split('-')
-                .find_map(|p| p.parse::<u32>().ok());
-            let budget = if low.contains("claude") && generation.is_none_or(|g| g >= 5) {
-                config.max_tokens.saturating_add(2048).min(128000)
-            } else {
-                config.max_tokens
-            };
-            let mut payload = json!({"model":model,"max_tokens":budget,"messages":messages_for(messages,protocol),"stream":true});
+            let mut payload = json!({"model":model,"max_tokens":config.max_tokens,"messages":messages_for(messages,protocol),"stream":true,"temperature":config.temperature});
             if !system.is_empty() {
                 payload["system"] = json!(system);
             }
@@ -356,15 +420,12 @@ fn build_request(
                 return Err("invalid Gemini model ID".into());
             }
             let think = if drop_thinking { None } else { thinking(model) };
-            let headroom = !think
-                .as_ref()
-                .is_some_and(|t| t["thinkingBudget"] == 0 || t["thinkingLevel"] == "minimal");
-            let mut generation = json!({"maxOutputTokens": if headroom {config.max_tokens.saturating_add(2048).min(32768).max(config.max_tokens)} else {config.max_tokens}});
+            let mut generation = json!({"maxOutputTokens":config.max_tokens});
             let (major, minor) = model_version(model);
             if major < 4
                 && !(major == 3 && minor >= 5 && model.to_ascii_lowercase().contains("flash"))
             {
-                generation["temperature"] = json!(0.2);
+                generation["temperature"] = json!(config.temperature);
             }
             if let Some(value) = think {
                 generation["thinkingConfig"] = value;
@@ -404,7 +465,7 @@ fn build_request(
                 .unwrap_or(model)
                 .to_ascii_lowercase()
                 .starts_with("kimi-");
-            let mut payload = json!({"model":model,"messages":messages_for(messages,protocol),"stream":true,"max_tokens":config.max_tokens,"temperature":if kimi {1.0} else {0.2},"stream_options":{"include_usage":true}});
+            let mut payload = json!({"model":model,"messages":messages_for(messages,protocol),"stream":true,"max_tokens":config.max_tokens,"temperature":if kimi {1.0} else {config.temperature},"stream_options":{"include_usage":true}});
             match vendor {
                 "openrouter" => {
                     payload["reasoning"] = if low_reasoning {
@@ -412,9 +473,6 @@ fn build_request(
                     } else {
                         json!({"enabled":false})
                     };
-                    if low_reasoning {
-                        payload["max_tokens"] = json!(config.max_tokens.saturating_add(2048));
-                    }
                     payload["usage"] = json!({"include":true});
                 }
                 "deepseek" => payload["thinking"] = json!({"type":"disabled"}),
@@ -432,7 +490,14 @@ fn build_request(
             (format!("{base}/chat/completions"), payload)
         }
     };
-    let mut builder = client.post(endpoint).json(&payload);
+    let mut builder = client
+        .post(endpoint)
+        .timeout(Duration::from_secs(config.request_timeout_seconds))
+        .json(&payload);
+    let mut secrets = config.configured_secrets();
+    if let Some(value) = &key {
+        secrets.push(value.clone());
+    }
     if let Some(key) = key {
         builder = match protocol {
             Protocol::Anthropic => builder.header("x-api-key", key),
@@ -450,6 +515,7 @@ fn build_request(
         builder,
         protocol,
         image_size,
+        secrets,
     })
 }
 
@@ -477,17 +543,49 @@ pub(crate) fn bounded_bytes(mut read: impl Read, max: usize) -> Result<Vec<u8>, 
     Ok(out)
 }
 
-fn send_event(tx: &SyncSender<Packet>, event: &mut String) -> bool {
+async fn send_packet(tx: &SyncSender<Packet>, mut packet: Packet) -> bool {
+    loop {
+        match tx.try_send(packet) {
+            Ok(()) => return true,
+            Err(TrySendError::Disconnected(_)) => return false,
+            Err(TrySendError::Full(value)) => {
+                packet = value;
+                tokio::time::sleep(Duration::from_millis(5)).await;
+            }
+        }
+    }
+}
+
+async fn send_event(tx: &SyncSender<Packet>, event: &mut String) -> bool {
     if event.is_empty() {
         return true;
     }
     let packet = Packet::Data(std::mem::take(event));
-    tx.send(packet).is_ok()
+    send_packet(tx, packet).await
 }
 
-fn read_http(builder: RequestBuilder, tx: SyncSender<Packet>, secrets: Vec<String>) {
-    let result = (|| -> Result<(), (Option<u16>, String)> {
-        let response = builder.send().map_err(|e| {
+fn sse_line(line: &[u8], event: &mut String) -> Result<bool, String> {
+    let line = std::str::from_utf8(line)
+        .map_err(|_| "provider sent invalid UTF-8".to_owned())?
+        .trim_end_matches(['\r', '\n']);
+    if line.is_empty() {
+        return Ok(true);
+    }
+    if let Some(data) = line.strip_prefix("data:") {
+        if !event.is_empty() {
+            event.push('\n');
+        }
+        event.push_str(data.strip_prefix(' ').unwrap_or(data));
+        if event.len() > MAX_RESPONSE {
+            return Err("provider stream event exceeded its size limit".into());
+        }
+    }
+    Ok(false)
+}
+
+async fn read_http(builder: RequestBuilder, tx: SyncSender<Packet>, secrets: Vec<String>) {
+    let result: Result<(), (Option<u16>, String)> = async {
+        let mut response = builder.send().await.map_err(|e| {
             (
                 None,
                 if e.is_timeout() {
@@ -501,7 +599,9 @@ fn read_http(builder: RequestBuilder, tx: SyncSender<Packet>, secrets: Vec<Strin
         })?;
         let status = response.status();
         if !status.is_success() {
-            let bytes = bounded_bytes(response, 64 * 1024).unwrap_or_default();
+            let bytes = async_bounded_bytes(response, 64 * 1024)
+                .await
+                .unwrap_or_default();
             let mut detail = String::new();
             if let Ok(value) = serde_json::from_slice::<Value>(&bytes)
                 && let Some(message) = value.pointer("/error/message").and_then(Value::as_str)
@@ -537,87 +637,69 @@ fn read_http(builder: RequestBuilder, tx: SyncSender<Packet>, secrets: Vec<Strin
             .and_then(|v| v.to_str().ok())
             .is_some_and(|v| v.contains("text/event-stream"));
         if !sse {
-            let body = bounded_bytes(response, MAX_RESPONSE).map_err(|e| (None, e))?;
+            let body = async_bounded_bytes(response, MAX_RESPONSE)
+                .await
+                .map_err(|e| (None, e))?;
             let text = String::from_utf8(body)
                 .map_err(|_| (None, "provider sent invalid UTF-8".into()))?;
-            let _ = tx.send(Packet::Data(text));
+            let _ = send_packet(&tx, Packet::Data(text)).await;
             return Ok(());
         }
-        let mut reader = BufReader::new(response);
+        let mut line = Vec::new();
         let mut event = String::new();
         let mut total = 0usize;
-        loop {
-            let mut line = String::new();
-            let bytes = reader
-                .by_ref()
-                .take((MAX_RESPONSE + 1) as u64)
-                .read_line(&mut line)
-                .map_err(|_| (None, "provider stream interrupted".into()))?;
-            if bytes == 0 {
-                if !send_event(&tx, &mut event) {
-                    return Ok(());
-                }
-                break;
-            }
-            total = total.saturating_add(bytes);
-            if line.len() > MAX_RESPONSE || total > 64 * MAX_RESPONSE {
+        while let Some(chunk) = response
+            .chunk()
+            .await
+            .map_err(|_| (None, "provider stream interrupted".to_owned()))?
+        {
+            total = total.saturating_add(chunk.len());
+            if total > 64 * MAX_RESPONSE {
                 return Err((None, "provider stream exceeded its size limit".into()));
             }
-            let line = line.trim_end_matches(['\r', '\n']);
-            if line.is_empty() {
-                if !send_event(&tx, &mut event) {
-                    return Ok(());
+            for byte in chunk {
+                line.push(byte);
+                if line.len() > MAX_RESPONSE {
+                    return Err((None, "provider stream line exceeded its size limit".into()));
                 }
-            } else if let Some(data) = line.strip_prefix("data:") {
-                if !event.is_empty() {
-                    event.push('\n');
-                }
-                event.push_str(data.strip_prefix(' ').unwrap_or(data));
-                if event.len() > MAX_RESPONSE {
-                    return Err((None, "provider stream event exceeded its size limit".into()));
+                if byte == b'\n' {
+                    let flush = sse_line(&line, &mut event).map_err(|e| (None, e))?;
+                    line.clear();
+                    if flush && !send_event(&tx, &mut event).await {
+                        return Ok(());
+                    }
                 }
             }
         }
+        if !line.is_empty() {
+            sse_line(&line, &mut event).map_err(|e| (None, e))?;
+        }
+        let _ = send_event(&tx, &mut event).await;
         Ok(())
-    })();
-    let _ = match result {
-        Ok(()) => tx.send(Packet::End),
-        Err((status, reason)) => tx.send(Packet::Error(status, reason)),
+    }
+    .await;
+    let packet = match result {
+        Ok(()) => Packet::End,
+        Err((status, reason)) => Packet::Error(status, reason),
     };
+    let _ = send_packet(&tx, packet).await;
 }
 
 fn stream_request(
     request: Request,
-    config: &Config,
     cancel: &AtomicBool,
     on_delta: &mut dyn FnMut(&str),
 ) -> Result<String, StreamError> {
     let (tx, rx) = mpsc::sync_channel(16);
     let protocol = request.protocol;
     let size = request.image_size;
-    let mut secrets = config.keys.values().cloned().collect::<Vec<_>>();
-    for vendor in [
-        "openai",
-        "anthropic",
-        "gemini",
-        "openrouter",
-        "deepseek",
-        "vercel",
-        "openai-compatible",
-        "ollama",
-    ] {
-        if let Ok(Some(key)) = config.api_key(vendor) {
-            secrets.push(key);
-        }
-    }
-    std::thread::Builder::new()
-        .name("provider-http".into())
-        .spawn(move || read_http(request.builder, tx, secrets))
-        .map_err(|_| StreamError {
+    let _task = spawn_http(read_http(request.builder, tx, request.secrets)).map_err(|reason| {
+        StreamError {
             status: None,
-            reason: "cannot start provider request worker".into(),
+            reason,
             emitted: false,
-        })?;
+        }
+    })?;
     let mut output = String::new();
     let mut finished = false;
     let mut message: Option<Value> = None;

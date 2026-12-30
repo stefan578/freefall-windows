@@ -66,15 +66,19 @@ pub fn transcribe(
     if pcm.is_empty() {
         return Ok(String::new());
     }
-    let base = config.base_url(vendor)?;
+    let base = if vendor == "whisper-local" && !config.stt_local_url.is_empty() {
+        crate::config::validate_url(&config.stt_local_url, false)?
+            .as_str()
+            .trim_end_matches('/')
+            .to_owned()
+    } else {
+        config.base_url(vendor)?
+    };
     let key = if vendor == "whisper-local" {
         None
     } else {
         config.api_key(vendor)?
     };
-    if key.is_none() && !matches!(vendor, "whisper-local" | "openai-compatible") {
-        return Err(format!("no API key for speech-to-text {vendor}"));
-    }
     if vendor == "whisper-local" {
         let url = reqwest::Url::parse(&base).map_err(|_| "invalid local Whisper URL")?;
         let host = url.host_str().unwrap_or("").trim_matches(['[', ']']);

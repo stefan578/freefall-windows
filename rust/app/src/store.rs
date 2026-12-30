@@ -104,15 +104,7 @@ pub fn scrub_secrets(text: &str, secrets: &[String]) -> String {
 }
 
 pub fn configured_secrets(config: &freefall_runtime::Config) -> Vec<String> {
-    let mut secrets: Vec<String> = config.keys.values().cloned().collect();
-    for vendor in config.base_urls.keys().chain(config.key_envs.keys()) {
-        if let Ok(Some(key)) = config.api_key(vendor) {
-            secrets.push(key);
-        }
-    }
-    secrets.sort_by_key(|key| std::cmp::Reverse(key.len()));
-    secrets.dedup();
-    secrets
+    config.configured_secrets()
 }
 
 impl Saved {

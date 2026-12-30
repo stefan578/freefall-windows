@@ -118,18 +118,25 @@ pub fn resample_pcm16(pcm: &[u8], from: u32, to: u32) -> Result<Vec<u8>, String>
     Ok(out)
 }
 
-fn session_setup(family: Family, model: &str, system: &str, tools: &[Tool], speak: bool) -> Value {
+fn session_setup(
+    family: Family,
+    model: &str,
+    system: &str,
+    tools: &[Tool],
+    speak: bool,
+    speech_pause_ms: u64,
+) -> Value {
     let functions=tools.iter().map(|t|json!({"type":"function","name":t.name,"description":t.description,"parameters":t.parameters})).collect::<Vec<_>>();
     match family {
         Family::OpenAI => {
-            json!({"type":"session.update","session":{"type":"realtime","instructions":system,"output_modalities":if speak{vec!["audio"]}else{vec!["text"]},"audio":{"input":{"format":{"type":"audio/pcm","rate":24000},"turn_detection":{"type":"server_vad","silence_duration_ms":300,"create_response":true,"interrupt_response":true},"transcription":{"model":"gpt-4o-mini-transcribe"}}},"tools":functions,"tool_choice":"auto"}})
+            json!({"type":"session.update","session":{"type":"realtime","instructions":system,"output_modalities":if speak{vec!["audio"]}else{vec!["text"]},"audio":{"input":{"format":{"type":"audio/pcm","rate":24000},"turn_detection":{"type":"server_vad","silence_duration_ms":speech_pause_ms,"create_response":true,"interrupt_response":true},"transcription":{"model":"gpt-4o-mini-transcribe"}}},"tools":functions,"tool_choice":"auto"}})
         }
         Family::Qwen => {
-            json!({"type":"session.update","session":{"modalities":if speak{vec!["text","audio"]}else{vec!["text"]},"instructions":system,"input_audio_format":"pcm16","turn_detection":{"type":"server_vad","silence_duration_ms":300},"input_audio_transcription":{"model":"gummy-realtime-v1"},"tools":functions}})
+            json!({"type":"session.update","session":{"modalities":if speak{vec!["text","audio"]}else{vec!["text"]},"instructions":system,"input_audio_format":"pcm16","turn_detection":{"type":"server_vad","silence_duration_ms":speech_pause_ms},"input_audio_transcription":{"model":"gummy-realtime-v1"},"tools":functions}})
         }
         Family::Gemini => {
             let declarations=tools.iter().map(|t|json!({"name":t.name,"description":t.description,"parameters":t.parameters})).collect::<Vec<_>>();
-            json!({"setup":{"model":format!("models/{}",model.trim_start_matches("models/")),"generationConfig":{"responseModalities":["AUDIO"],"mediaResolution":"MEDIA_RESOLUTION_LOW"},"systemInstruction":{"parts":[{"text":system}]},"tools":[{"functionDeclarations":declarations}],"inputAudioTranscription":{},"outputAudioTranscription":{},"realtimeInputConfig":{"activityHandling":"START_OF_ACTIVITY_INTERRUPTS","automaticActivityDetection":{"silenceDurationMs":300}},"contextWindowCompression":{"slidingWindow":{}},"sessionResumption":{}}})
+            json!({"setup":{"model":format!("models/{}",model.trim_start_matches("models/")),"generationConfig":{"responseModalities":["AUDIO"],"mediaResolution":"MEDIA_RESOLUTION_LOW"},"systemInstruction":{"parts":[{"text":system}]},"tools":[{"functionDeclarations":declarations}],"inputAudioTranscription":{},"outputAudioTranscription":{},"realtimeInputConfig":{"activityHandling":"START_OF_ACTIVITY_INTERRUPTS","automaticActivityDetection":{"silenceDurationMs":speech_pause_ms}},"contextWindowCompression":{"slidingWindow":{}},"sessionResumption":{}}})
         }
         Family::Interactions => {
             json!({"event_type":"interaction.create","model":model.trim_start_matches("models/"),"store":false,"system_instruction":system,"tools":functions,"generation_config":{"audio_config":{"input_stream":"audio/pcm;rate=16000"},"thinking_level":"low"}})
@@ -521,7 +528,14 @@ impl RealtimeSession {
         let (ws, family) = connection(config, spec)?;
         checked(cancel)?;
         let model = spec.split_once(':').map(|(_, m)| m).unwrap_or("");
-        let mut setup = session_setup(family, model, system, tools, speak);
+        let mut setup = session_setup(
+            family,
+            model,
+            system,
+            tools,
+            speak,
+            config.end_of_speech_pause_ms,
+        );
         if family == Family::Interactions && !config.reasoning_effort.is_empty() {
             setup["generation_config"]["thinking_level"] = json!(config.reasoning_effort);
         }
@@ -1048,10 +1062,23 @@ mod tests {
             [0, 0, 150, 0]
         );
         assert!(resample_pcm16(&[0], 24000, 16000).is_err());
-        let setup = session_setup(Family::OpenAI, "fixture", "instructions", &[], false);
+        let setup = session_setup(Family::OpenAI, "fixture", "instructions", &[], false, 700);
         assert_eq!(setup["session"]["audio"]["input"]["format"]["rate"], 24000);
         assert_eq!(setup["session"]["output_modalities"], json!(["text"]));
-        let setup = session_setup(Family::Gemini, "fixture", "instructions", &[], false);
+        assert_eq!(
+            setup["session"]["audio"]["input"]["turn_detection"]["silence_duration_ms"],
+            700
+        );
+        let setup = session_setup(Family::Gemini, "fixture", "instructions", &[], false, 700);
         assert_eq!(setup["setup"]["model"], "models/fixture");
+        assert_eq!(
+            setup["setup"]["realtimeInputConfig"]["automaticActivityDetection"]["silenceDurationMs"],
+            700
+        );
+        let setup = session_setup(Family::Qwen, "fixture", "instructions", &[], false, 900);
+        assert_eq!(
+            setup["session"]["turn_detection"]["silence_duration_ms"],
+            900
+        );
     }
 }

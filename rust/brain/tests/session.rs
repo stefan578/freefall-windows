@@ -103,6 +103,77 @@ fn owner_is_mutually_proven_and_nonce_cannot_be_replayed() {
 }
 
 #[test]
+fn configured_dry_run_refuses_an_acting_session_before_creation() {
+    let mut brain = freefall_brain::spawn(Config {
+        dry_run: true,
+        ..Config::default()
+    })
+    .unwrap();
+    let stream =
+        TcpStream::connect(freefall_client_core::transport::loopback_addr(&brain.url).unwrap())
+            .unwrap();
+    stream
+        .set_read_timeout(Some(Duration::from_secs(5)))
+        .unwrap();
+    let (mut ws, _) = tungstenite::client::client(brain.url.as_str(), stream).unwrap();
+    let nonce = owner::random_hex().unwrap();
+    send(
+        &mut ws,
+        "session.create",
+        json!({
+            "client":"freefall-windows/test", "modes":["drive"], "mode":"drive",
+            "platform":"windows", "drive_consent":true, "owner_nonce":nonce,
+            "owner_proof":owner::proof(&brain.owner_token,owner::Role::App,&nonce)
+        }),
+    );
+    match ws.read().unwrap() {
+        Message::Close(Some(close)) => {
+            assert_eq!(
+                close.code,
+                tungstenite::protocol::frame::coding::CloseCode::Policy
+            );
+            assert!(close.reason.contains("dry_run"));
+        }
+        other => panic!("acting session accepted: {other:?}"),
+    }
+    brain.shutdown();
+}
+
+#[test]
+fn configured_session_timeout_reports_once_then_closes_the_connection() {
+    let mut brain = freefall_brain::spawn(Config {
+        session_timeout_seconds: 1,
+        ..Config::default()
+    })
+    .unwrap();
+    let mut ws = connect(&brain, &owner::random_hex().unwrap());
+    until(&mut ws, "session.created");
+    let started = Instant::now();
+    let mut timeouts = 0;
+    let mut closed = false;
+    while started.elapsed() < Duration::from_secs(5) {
+        match ws.read().unwrap() {
+            Message::Text(text) => {
+                let event: Value = serde_json::from_str(&text).unwrap();
+                assert_ne!(event["type"], "computer.commands");
+                if event["type"] == "error" && event["data"]["code"] == "session_timeout" {
+                    timeouts += 1;
+                }
+            }
+            Message::Close(_) => {
+                closed = true;
+                break;
+            }
+            Message::Ping(_) | Message::Pong(_) => {}
+            other => panic!("unexpected timeout event: {other:?}"),
+        }
+    }
+    assert!(closed, "session remained connected beyond its deadline");
+    assert_eq!(timeouts, 1);
+    brain.shutdown();
+}
+
+#[test]
 fn offline_demo_finishes_through_the_real_wire_without_python() {
     let mut brain = freefall_brain::spawn(Config::default()).unwrap();
     let mut ws = connect(&brain, &owner::random_hex().unwrap());

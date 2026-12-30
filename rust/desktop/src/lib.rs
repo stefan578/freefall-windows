@@ -2,9 +2,9 @@
 //! capture and input object; the UI exchanges commands and protocol events.
 //! Call start only after the UI has disclosed and accepted screen sharing.
 
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender, TryRecvError};
+use std::sync::{Arc, Condvar, Mutex};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
@@ -28,6 +28,69 @@ const FAKE_TARGET: TargetBinding = TargetBinding {
 const AUDIO_RATE: u32 = 24_000;
 const MAX_AUDIO_BYTES: usize = 1024 * 1024;
 
+struct DeadlineInterrupt {
+    stop: Arc<(Mutex<bool>, Condvar)>,
+    worker: Option<JoinHandle<()>>,
+}
+
+impl DeadlineInterrupt {
+    fn start(timeout: Duration, interrupt: Arc<AtomicBool>) -> Result<Self, String> {
+        let stop = Arc::new((Mutex::new(false), Condvar::new()));
+        let signal = Arc::clone(&stop);
+        let worker = std::thread::Builder::new()
+            .name("freefall-session-deadline".into())
+            .spawn(move || {
+                let (lock, wake) = &*signal;
+                let Ok(stopped) = lock.lock() else {
+                    interrupt.store(true, Ordering::SeqCst);
+                    return;
+                };
+                match wake.wait_timeout_while(stopped, timeout, |stopped| !*stopped) {
+                    Ok((stopped, elapsed)) if !*stopped && elapsed.timed_out() => {
+                        interrupt.store(true, Ordering::SeqCst);
+                    }
+                    Err(_) => interrupt.store(true, Ordering::SeqCst),
+                    _ => {}
+                }
+            })
+            .map_err(|error| format!("session deadline worker: {error}"))?;
+        Ok(Self {
+            stop,
+            worker: Some(worker),
+        })
+    }
+}
+
+impl Drop for DeadlineInterrupt {
+    fn drop(&mut self) {
+        let (lock, wake) = &*self.stop;
+        if let Ok(mut stopped) = lock.lock() {
+            *stopped = true;
+            wake.notify_all();
+        }
+        if let Some(worker) = self.worker.take() {
+            let _ = worker.join();
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct CaptureOptions {
+    pub jpeg_quality: u8,
+    pub max_frames_in_memory: usize,
+    pub hidden_apps: Vec<String>,
+}
+
+impl Default for CaptureOptions {
+    fn default() -> Self {
+        Self {
+            jpeg_quality: 80,
+            max_frames_in_memory: 3,
+            hidden_apps: Vec::new(),
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct SessionOptions {
     pub brain_url: String,
@@ -36,6 +99,9 @@ pub struct SessionOptions {
     pub target_app: Option<String>,
     pub fake: bool,
     pub drive_consent: bool,
+    pub capture: CaptureOptions,
+    pub dry_run: bool,
+    pub timeout_seconds: u64,
 }
 
 #[derive(Debug, Clone)]
@@ -101,9 +167,12 @@ pub fn start(options: SessionOptions) -> Result<DesktopSession, String> {
 /// Advertise only features the embedding UI implements. Drawing is installed
 /// by the worker before it advertises its own capability.
 pub fn start_with_capabilities(
-    options: SessionOptions,
+    mut options: SessionOptions,
     capabilities: &[&str],
 ) -> Result<DesktopSession, String> {
+    if options.dry_run {
+        options.mode = Mode::DryRun;
+    }
     validate(&options)?;
     let mut capability_check = ClientConfig::new(freefall_windows::CLIENT_NAME);
     capability_check.mode = options.mode;
@@ -169,6 +238,25 @@ pub fn start_with_capabilities(
 
 fn validate(options: &SessionOptions) -> Result<(), String> {
     loopback_addrs(&options.brain_url)?;
+    if !(1..=86400).contains(&options.timeout_seconds) {
+        return Err("session timeout must be 1..86400 seconds".into());
+    }
+    if !(1..=100).contains(&options.capture.jpeg_quality)
+        || !(1..=64).contains(&options.capture.max_frames_in_memory)
+    {
+        return Err("capture quality must be 1..100 and retained frames 1..64".into());
+    }
+    if options.capture.hidden_apps.len() > 128
+        || options.capture.hidden_apps.iter().any(|pattern| {
+            pattern.trim().is_empty()
+                || pattern.chars().count() > 256
+                || pattern.chars().any(char::is_control)
+        })
+    {
+        return Err(
+            "hidden apps must contain at most 128 nonblank patterns of 1..256 characters".into(),
+        );
+    }
     if options.mode == Mode::Drive && !options.drive_consent {
         return Err("Drive requires explicit consent in the desktop window".into());
     }
@@ -239,7 +327,12 @@ fn real_backends(
         )?),
         None => None,
     };
-    let mut backends = win::backends(target, options.mode == Mode::Background)?;
+    let mut backends = win::backends_with_capture(
+        target,
+        options.mode == Mode::Background,
+        options.capture.jpeg_quality,
+        options.capture.hidden_apps.clone(),
+    )?;
     backends.input = Box::new(win::input::WinInput::with_interrupt(Arc::clone(interrupt)));
     let monitor = win::monitor::Monitor::start()?;
     Ok(DesktopBackends {
@@ -297,6 +390,7 @@ fn run(
     cfg.mode = options.mode;
     cfg.drive_consent = options.mode == Mode::Drive && options.drive_consent;
     cfg.owner_token = options.owner_token.clone();
+    cfg.max_frames_in_memory = options.capture.max_frames_in_memory;
     if let (Some(name), Some(binding)) = (&options.target_app, target) {
         let displays = backends.capture.displays();
         let display = match displays.as_slice() {
@@ -337,7 +431,18 @@ fn run(
         ));
     }
     let mut next_frame = Instant::now();
+    let deadline = Instant::now() + Duration::from_secs(options.timeout_seconds);
+    let _deadline_interrupt = DeadlineInterrupt::start(
+        deadline.saturating_duration_since(Instant::now()),
+        Arc::clone(&interrupt),
+    )?;
     loop {
+        if Instant::now() >= deadline {
+            interrupt.store(true, Ordering::SeqCst);
+            let _ = client.stop();
+            flush_events(&mut client, events);
+            return Err("Configured session timeout reached; input and capture stopped.".into());
+        }
         for _ in 0..64 {
             let command = match commands.try_recv() {
                 Ok(command) => command,
@@ -494,6 +599,24 @@ mod tests {
     use freefall_client_core::protocol::ev;
     use freefall_client_core::transport::{Incoming, mem_pair};
 
+    #[test]
+    fn deadline_interrupt_runs_independently_and_cancels_on_session_end() {
+        let interrupt = Arc::new(AtomicBool::new(false));
+        let timer =
+            DeadlineInterrupt::start(Duration::from_millis(10), Arc::clone(&interrupt)).unwrap();
+        let until = Instant::now() + Duration::from_secs(1);
+        while !interrupt.load(Ordering::SeqCst) && Instant::now() < until {
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        assert!(interrupt.load(Ordering::SeqCst));
+        drop(timer);
+        interrupt.store(false, Ordering::SeqCst);
+        let before = Instant::now();
+        drop(DeadlineInterrupt::start(Duration::from_secs(60), Arc::clone(&interrupt)).unwrap());
+        assert!(before.elapsed() < Duration::from_secs(1));
+        assert!(!interrupt.load(Ordering::SeqCst));
+    }
+
     fn options() -> SessionOptions {
         SessionOptions {
             brain_url: "ws://127.0.0.1:8765/v1/session".into(),
@@ -502,7 +625,26 @@ mod tests {
             target_app: None,
             fake: true,
             drive_consent: false,
+            capture: CaptureOptions::default(),
+            dry_run: false,
+            timeout_seconds: 180,
         }
+    }
+
+    #[test]
+    fn capture_defaults_and_session_limits_are_validated_before_start() {
+        let mut opts = options();
+        assert_eq!(opts.capture.max_frames_in_memory, 3);
+        opts.capture.max_frames_in_memory = 0;
+        assert!(validate(&opts).unwrap_err().contains("retained frames"));
+        opts.capture.max_frames_in_memory = 3;
+        opts.timeout_seconds = 0;
+        assert!(validate(&opts).unwrap_err().contains("timeout"));
+        opts.timeout_seconds = 120;
+        opts.capture.hidden_apps = vec![" ".into()];
+        assert!(validate(&opts).unwrap_err().contains("hidden apps"));
+        opts.capture.hidden_apps = vec!["KeePassXC".into()];
+        assert!(validate(&opts).is_ok());
     }
 
     #[test]

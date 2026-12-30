@@ -11,8 +11,9 @@ Windows x64, rustc 1.100.0 (0ef1bc386 2026-11-09), cargo 1.100.0.
     cargo clippy --manifest-path rust/Cargo.toml --locked --workspace --all-targets -- -D warnings
     cargo fmt --manifest-path rust/Cargo.toml --all -- --check
 
-All passed. The native workspace has 94 passing tests: app 16, brain 23, desktop
-13, runtime 42. Fixture loops additionally check 479 target-label cases, 473 local
+All passed. The native workspace has 126 passing tests: app 20, brain 28, desktop
+15, runtime 63. Client checks additionally passed 118 core unit tests, 43 fake
+session tests and 157 Windows unit tests. Fixture loops check 479 target-label cases, 473 local
 decision cases and 284 task-list parser cases. Fixture cases are not counted as
 separate Rust test functions.
 
@@ -20,6 +21,10 @@ Coverage includes provider HTTP/SSE contracts, realtime wire fixtures, native
 ONNX preprocessor execution, owner-authenticated WebSocket/control sessions,
 ACK/fresh-frame sequencing, queued recordings, cancellation, key redaction, all
 six UI pages, confirmations, and GDI drawing memory output.
+The current checks also cover nested TOML loading, custom provider routing,
+runtime credential resolution, keyless providers, capture exclusions, frame
+retention and session deadlines. Native clipboard support is compiled into
+the GUI; interactive pasting of an API key has not been tested here.
 
 An earlier release checkpoint built successfully and passed `doctor` and a
 `run --fake --provider fake:demo` request with exit code 0. The package is rebuilt

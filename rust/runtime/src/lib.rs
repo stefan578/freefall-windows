@@ -15,4 +15,7 @@ pub mod providers;
 pub mod realtime;
 pub mod speech_models;
 
-pub use config::{Config, default_config_path};
+pub use config::{
+    AppConfig, CaptureConfig, Config, GeneralConfig, ProviderConfig, RoleConfig, SttConfig,
+    default_config_path, parse_model_spec,
+};

@@ -6,6 +6,7 @@ use std::time::{Duration, Instant};
 
 use freefall_runtime::{
     Config, audio,
+    config::ProviderConfig,
     providers::{self, Message},
 };
 use serde_json::Value;
@@ -173,7 +174,8 @@ fn mandatory_reasoning_retries_once_without_replaying_text() {
     let two: Value = serde_json::from_str(second.split_once("\r\n\r\n").unwrap().1).unwrap();
     assert_eq!(one["reasoning"]["enabled"], false);
     assert_eq!(two["reasoning"]["effort"], "low");
-    assert_eq!(two["max_tokens"], cfg.max_tokens + 2048);
+    // A reasoning retry must stay inside the configured hard token ceiling.
+    assert_eq!(two["max_tokens"], cfg.max_tokens);
     server.join().unwrap();
 }
 
@@ -309,4 +311,114 @@ fn demo_is_explicit_and_realtime_is_not_replaced_with_another_vendor() {
             .unwrap_err()
             .contains("realtime voice session")
     );
+}
+
+#[test]
+fn configured_chat_provider_preserves_model_colons_and_temperature() {
+    let reply = format!(
+        "data: {}\n\ndata: [DONE]\n\n",
+        serde_json::json!({"choices":[{"delta":{"content":"done \"registry\""},"finish_reason":"stop"}]})
+    );
+    let (base, rx, server) = fixture(vec![(200, "text/event-stream", reply)]);
+    let mut cfg = Config {
+        provider: "custom-router:qwen3-vl:4b-instruct".into(),
+        temperature: 0.65,
+        ..Config::default()
+    };
+    cfg.providers.insert(
+        "custom-router".into(),
+        ProviderConfig {
+            base_url: format!("{base}/custom/v1"),
+            api_key_env: "UNUSED_CUSTOM_ROUTER_TEST_KEY".into(),
+            require_key: true,
+        },
+    );
+    cfg.keys
+        .insert("custom-router".into(), "arbitrary-registry-secret".into());
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap();
+    let result = runtime.block_on(async { complete(&cfg) });
+    assert_eq!(result.unwrap(), "done \"registry\"");
+    let wire = rx.recv_timeout(Duration::from_secs(2)).unwrap();
+    assert!(wire.starts_with("POST /custom/v1/chat/completions "));
+    assert!(
+        wire.to_ascii_lowercase()
+            .contains("authorization: bearer arbitrary-registry-secret")
+    );
+    let body: Value = serde_json::from_str(wire.split_once("\r\n\r\n").unwrap().1).unwrap();
+    assert_eq!(body["model"], "qwen3-vl:4b-instruct");
+    assert_eq!(body["temperature"], 0.65);
+    server.join().unwrap();
+}
+
+#[test]
+fn optional_provider_never_sends_a_configured_key() {
+    let reply = "data: {\"choices\":[{\"delta\":{\"content\":\"done optional\"},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n";
+    let (base, rx, server) = fixture(vec![(200, "text/event-stream", reply.into())]);
+    let mut cfg = Config {
+        provider: "keyless:local:model".into(),
+        ..Config::default()
+    };
+    cfg.providers.insert(
+        "keyless".into(),
+        ProviderConfig {
+            base_url: base,
+            api_key_env: "UNUSED_KEYLESS_TEST_KEY".into(),
+            require_key: false,
+        },
+    );
+    cfg.keys
+        .insert("keyless".into(), "never-send-this-optional-key".into());
+    assert_eq!(complete(&cfg).unwrap(), "done optional");
+    let wire = rx.recv_timeout(Duration::from_secs(2)).unwrap();
+    assert!(!wire.to_ascii_lowercase().contains("authorization:"));
+    assert!(!wire.contains("never-send-this-optional-key"));
+    server.join().unwrap();
+}
+
+#[test]
+fn custom_provider_errors_redact_the_actual_resolved_key() {
+    let (base, rx, server) = fixture(vec![(
+        400,
+        "application/json",
+        "{\"error\":{\"message\":\"key rejected: uncommon-secret-value\"}}".into(),
+    )]);
+    let mut cfg = Config {
+        provider: "private-gateway:model".into(),
+        ..Config::default()
+    };
+    cfg.providers.insert(
+        "private-gateway".into(),
+        ProviderConfig {
+            base_url: base,
+            api_key_env: "UNUSED_PRIVATE_GATEWAY_TEST_KEY".into(),
+            require_key: true,
+        },
+    );
+    cfg.keys
+        .insert("private-gateway".into(), "uncommon-secret-value".into());
+    let error = complete(&cfg).unwrap_err();
+    assert!(error.contains("[redacted]"));
+    assert!(!error.contains("uncommon-secret-value"));
+    rx.recv_timeout(Duration::from_secs(2)).unwrap();
+    server.join().unwrap();
+}
+
+#[test]
+fn configured_request_timeout_is_enforced_by_async_transport() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let server = std::thread::spawn(move || {
+        let (mut stream, _) = listener.accept().unwrap();
+        request(&mut stream);
+        std::thread::sleep(Duration::from_millis(1300));
+    });
+    let mut cfg = config("openai", "fixture", &base);
+    cfg.request_timeout_seconds = 1;
+    let started = Instant::now();
+    assert!(complete(&cfg).unwrap_err().contains("timed out"));
+    assert!(started.elapsed() < Duration::from_secs(2));
+    server.join().unwrap();
 }

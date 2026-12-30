@@ -146,10 +146,7 @@ fn connect(
         .as_str()
         .into_client_request()
         .map_err(|_| "invalid Dexter request")?;
-    let key = std::env::var("FREEFALL_DEXTER_KEY")
-        .ok()
-        .filter(|s| !s.is_empty())
-        .or(config.api_key("dexter")?);
+    let key = config.dexter_api_key()?;
     if let Some(key) = key {
         request.headers_mut().insert(
             "authorization",

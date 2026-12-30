@@ -39,6 +39,11 @@ pub trait Capture {
     fn password_manager_windows_for(&self, _target_pid: Option<u32>) -> Vec<[f64; 4]> {
         self.password_manager_windows()
     }
+    /// Configured app/title exclusions, independent of the built-in vault mask.
+    /// Backends re-read these after capture before they encode any pixels.
+    fn hidden_app_windows_for(&self, _target_pid: Option<u32>) -> Vec<[f64; 4]> {
+        Vec::new()
+    }
     /// Capture what `plan` allows: its region, masked to `plan.keep` when set,
     /// with `plan.hide` blacked out (`privacy::black_out`) before encoding.
     /// Windows: Windows.Graphics.Capture (per window in Private mode).

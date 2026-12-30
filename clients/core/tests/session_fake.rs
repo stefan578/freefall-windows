@@ -162,6 +162,25 @@ fn a_password_manager_that_opens_during_the_grab_is_hidden_too() {
 }
 
 #[test]
+fn configured_hidden_apps_are_masked_before_and_during_capture_with_vault_filter_off() {
+    let first = [200.0, 150.0, 300.0, 200.0];
+    let opened = [600.0, 100.0, 200.0, 120.0];
+    for private in [false, true] {
+        let (mut c, mut brain, h) = session_with(Mode::DryRun, private, |cfg| {
+            cfg.hide_password_managers = false;
+        });
+        h.hidden_apps.borrow_mut().push(first);
+        h.hidden_opens_during_grab.borrow_mut().push(opened);
+        assert!(c.capture_once().unwrap());
+        brain.expect("media");
+        assert_eq!(h.plans.borrow().last().unwrap().hide, vec![first]);
+        assert_eq!(*h.hidden.borrow().last().unwrap(), vec![first, first, opened]);
+        let target = private.then_some(APP.pid);
+        assert_eq!(*h.hidden_app_targets.borrow(), vec![target, target]);
+    }
+}
+
+#[test]
 fn frames_say_they_were_captured_after_the_inputs_before_them() {
     // The brain's settle counts a frame captured after a command's `at` as
     // showing that command, even when the frame beats the acknowledgement.

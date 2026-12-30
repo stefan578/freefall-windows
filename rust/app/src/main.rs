@@ -13,7 +13,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use clap::{Parser, Subcommand};
-use freefall_desktop_core::{DesktopCommand, DesktopEvent, Mode, SessionOptions};
+use freefall_desktop_core::{CaptureOptions, DesktopCommand, DesktopEvent, Mode, SessionOptions};
 use freefall_runtime::{Config, providers};
 use serde_json::{Value, json};
 
@@ -30,6 +30,9 @@ struct Cli {
     provider: Option<String>,
     #[arg(long, global = true)]
     decider: Option<String>,
+    /// Force rehearsal mode regardless of the input mode selected for a task.
+    #[arg(long, global = true)]
+    dry_run: bool,
     #[arg(long, global = true)]
     stt: Option<String>,
     #[command(subcommand)]
@@ -131,6 +134,7 @@ fn execute(cli: Cli) -> Result<(), String> {
     if let Some(stt) = cli.stt {
         config.stt = stt;
     }
+    config.dry_run |= cli.dry_run;
     config.validate()?;
     match cli.command.unwrap_or(Command::Gui) {
         Command::Gui => ui::launch(config, cli.config.unwrap_or_else(ui::default_path)),
@@ -273,6 +277,14 @@ fn run_task(
     if text.trim().is_empty() {
         return Err("request cannot be empty".into());
     }
+    let mode = effective_mode(&config, mode);
+    let timeout_seconds = seconds.min(config.session_timeout_seconds);
+    let dry_run = config.dry_run;
+    let capture = CaptureOptions {
+        jpeg_quality: config.jpeg_quality,
+        max_frames_in_memory: config.max_frames_in_memory,
+        hidden_apps: config.hidden_apps.clone(),
+    };
     if !fake && !yes {
         eprintln!(
             "Shares {} until this task ends. {} Esc twice or Ctrl+C stops it.",
@@ -297,8 +309,11 @@ fn run_task(
         target_app: target,
         fake,
         drive_consent,
+        capture,
+        dry_run,
+        timeout_seconds,
     })?;
-    let deadline = Instant::now() + Duration::from_secs(seconds);
+    let deadline = Instant::now() + Duration::from_secs(timeout_seconds);
     let mut request = Some(text);
     let mut task_id: Option<Value> = None;
     let mut outcome = Err("timed out before the task ended".into());
@@ -385,6 +400,14 @@ fn run_task(
     outcome
 }
 
+pub(crate) fn effective_mode(config: &Config, requested: Mode) -> Mode {
+    if config.dry_run {
+        Mode::DryRun
+    } else {
+        requested
+    }
+}
+
 fn doctor(config: &Config, ping: bool) -> Result<(), String> {
     println!(
         "Freefall {} · native Rust · {} {}",
@@ -393,23 +416,23 @@ fn doctor(config: &Config, ping: bool) -> Result<(), String> {
         std::env::consts::ARCH
     );
     println!("Planner: {}", config.provider);
-    println!("Decider: {}", config.decider);
+    println!(
+        "Decider: {}{}",
+        config.decider,
+        if config.decider_enabled {
+            ""
+        } else {
+            " (disabled; deterministic checks remain)"
+        }
+    );
     println!("Speech: {}", config.stt);
     println!(
         "Screen destination: {}",
         providers::provider_destination(config)?
     );
     let vendor = config.provider.split(':').next().unwrap_or("");
-    let keyless = [
-        "fake",
-        "ollama",
-        "lmstudio",
-        "vllm",
-        "openai-compatible",
-        "codex",
-        "chatgpt",
-    ]
-    .contains(&vendor);
+    let keyless = matches!(vendor, "fake" | "codex" | "chatgpt")
+        || !config.provider_settings(vendor)?.require_key;
     println!(
         "Planner credential: {}",
         if keyless {
@@ -421,6 +444,17 @@ fn doctor(config: &Config, ping: bool) -> Result<(), String> {
         }
     );
     println!("Python runtime: not used");
+    println!("Dry run: {}", config.dry_run);
+    println!(
+        "Session limits: {} turns / {} seconds",
+        config.max_turns, config.session_timeout_seconds
+    );
+    println!(
+        "Capture: JPEG {}%, at most {} retained frames; {} hidden-app rules",
+        config.jpeg_quality,
+        config.max_frames_in_memory,
+        config.hidden_apps.len()
+    );
     println!("Desktop permissions: checked when a real session starts");
     if ping {
         let result = providers::complete(
@@ -433,7 +467,10 @@ fn doctor(config: &Config, ping: bool) -> Result<(), String> {
             &AtomicBool::new(false),
             &mut |_| {},
         )?;
-        println!("Provider replied: {}", store::scrub(&result));
+        println!(
+            "Provider replied: {}",
+            store::scrub_secrets(&result, &config.configured_secrets())
+        );
     }
     Ok(())
 }
@@ -457,9 +494,11 @@ fn models(config: &Config) -> Result<(), String> {
         .build()
         .map_err(|e| e.to_string())?;
     let mut request = client.get(url);
-    if !["openrouter", "vercel"].contains(&vendor)
-        && let Some(key) = config.api_key(vendor)?
-    {
+    let settings = config.provider_settings(vendor)?;
+    if settings.require_key {
+        let key = config
+            .api_key(vendor)?
+            .ok_or("model listing requires the configured provider credential")?;
         request = match vendor {
             "anthropic" => request
                 .header("x-api-key", key)
@@ -533,4 +572,45 @@ fn notes(action: NoteCommand) -> Result<(), String> {
         NoteCommand::Clear => saved.app_notes.clear(),
     }
     saved.save(&path)
+}
+
+#[cfg(test)]
+mod config_integration_tests {
+    use super::*;
+
+    #[test]
+    fn shipped_configuration_loads_nvidia_and_preserves_explicit_controls() {
+        let loaded = Config::load(Some(
+            &PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../config.toml"),
+        ))
+        .unwrap();
+        assert_eq!(
+            loaded.provider,
+            "nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b"
+        );
+        assert_eq!(loaded.max_turns, 25);
+        assert_eq!(loaded.session_timeout_seconds, 120);
+        assert_eq!(loaded.max_frames_in_memory, 3);
+        assert_eq!(loaded.hidden_apps, ["1Password", "Bitwarden", "KeePassXC"]);
+        assert!(!loaded.dry_run);
+        assert_eq!(effective_mode(&loaded, Mode::Guide), Mode::Guide);
+        let rehearsal = Config {
+            dry_run: true,
+            ..loaded
+        };
+        assert_eq!(effective_mode(&rehearsal, Mode::Drive), Mode::DryRun);
+    }
+
+    #[test]
+    fn dry_run_cli_switch_accepts_a_global_config_path() {
+        let cli = Cli::parse_from([
+            "freefall",
+            "--config",
+            "fixture.toml",
+            "--dry-run",
+            "doctor",
+        ]);
+        assert!(cli.dry_run);
+        assert_eq!(cli.config, Some(PathBuf::from("fixture.toml")));
+    }
 }

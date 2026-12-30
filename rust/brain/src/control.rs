@@ -3,7 +3,7 @@ use freefall_client_core::owner;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
-use std::fs::{self, OpenOptions};
+use std::fs;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{Ipv4Addr, SocketAddr, SocketAddrV4, TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
@@ -152,10 +152,10 @@ pub(crate) fn start(hub: Arc<Hub>, path: PathBuf) -> Result<Handle, String> {
         .parent()
         .ok_or("control descriptor needs a parent directory")?;
     if let Some(parent) = dir.parent() {
-        fs::create_dir_all(parent).map_err(|e| format!("control parent: {e}"))?;
+        security::create_dir_all(parent)?;
         security::owned(parent, false)?;
     }
-    fs::create_dir_all(dir).map_err(|e| format!("control directory: {e}"))?;
+    security::create_dir_all(dir)?;
     security::secure(dir)?;
     if path.exists() {
         let prior = read_descriptor(&path)?;
@@ -174,11 +174,7 @@ pub(crate) fn start(hub: Arc<Hub>, path: PathBuf) -> Result<Handle, String> {
         port: listener.local_addr().map_err(|e| e.to_string())?.port(),
         token: token.clone(),
     };
-    let mut file = OpenOptions::new()
-        .create_new(true)
-        .write(true)
-        .open(&path)
-        .map_err(|e| format!("create control descriptor: {e}"))?;
+    let mut file = security::create_new_file(&path)?;
     if let Err(error) = security::secure(&path) {
         drop(file);
         let _ = fs::remove_file(&path);

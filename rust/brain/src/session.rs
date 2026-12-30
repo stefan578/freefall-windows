@@ -125,6 +125,7 @@ struct Session {
     id: String,
     started: Instant,
     event: u64,
+    timed_out: bool,
     generation: u64,
     safety_id: String,
     tx: SyncSender<Outcome>,
@@ -243,6 +244,13 @@ pub(crate) fn run(stream: TcpStream, hub: Arc<Hub>) -> Result<(), String> {
     if !create.modes.contains(&create.mode) {
         return Err("requested mode was not declared".into());
     }
+    if hub.cfg.dry_run && create.mode != Mode::DryRun {
+        let _ = ws.close(Some(CloseFrame {
+            code: CloseCode::Policy,
+            reason: "general.dry_run requires a dry-run client session".into(),
+        }));
+        return Ok(());
+    }
     if create.mode == Mode::Drive && (create.drive_consent != Some(true) || !is_owner) {
         return Err("Drive needs explicit consent from the app that started the brain".into());
     }
@@ -272,28 +280,7 @@ pub(crate) fn run(stream: TcpStream, hub: Arc<Hub>) -> Result<(), String> {
     };
     let (tx, rx) = mpsc::sync_channel(16);
     let (control_tx, controls) = mpsc::sync_channel(16);
-    let mut secrets: Vec<String> = hub
-        .cfg
-        .keys
-        .values()
-        .filter(|s| !s.is_empty())
-        .cloned()
-        .collect();
-    for vendor in [
-        "openai",
-        "anthropic",
-        "gemini",
-        "openrouter",
-        "deepseek",
-        "vercel",
-        "deepgram",
-    ] {
-        if let Ok(Some(key)) = hub.cfg.api_key(vendor) {
-            if !secrets.contains(&key) {
-                secrets.push(key);
-            }
-        }
-    }
+    let secrets = hub.cfg.configured_secrets();
     let confirmations = !is_owner || create.confirmations.unwrap_or(hub.cfg.confirmations);
     let mut s = Session {
         ws,
@@ -301,6 +288,7 @@ pub(crate) fn run(stream: TcpStream, hub: Arc<Hub>) -> Result<(), String> {
         id: format!("rust_{}", &owner::random_hex()?[..20]),
         started: Instant::now(),
         event: 0,
+        timed_out: false,
         generation: 0,
         safety_id: String::new(),
         tx,
@@ -365,7 +353,16 @@ pub(crate) fn run(stream: TcpStream, hub: Arc<Hub>) -> Result<(), String> {
         json!({"label":"Ready","detail":format!("Rust brain; planner {}", hub.cfg.provider)}),
     )?;
     while !s.hub.stop.load(Ordering::Acquire) {
+        if s.expired(Instant::now()) {
+            s.expire()?;
+            let _ = s.ws.flush();
+            let _ = s.ws.close(None);
+            return Ok(());
+        }
         for _ in 0..32 {
+            if s.expired(Instant::now()) {
+                break;
+            }
             match s.ws.read() {
                 Ok(Message::Text(text)) => {
                     if text.len() > 1_048_576 {
@@ -398,12 +395,18 @@ pub(crate) fn run(stream: TcpStream, hub: Arc<Hub>) -> Result<(), String> {
             }
         }
         for _ in 0..16 {
+            if s.expired(Instant::now()) {
+                break;
+            }
             match s.controls.try_recv() {
                 Ok(request) => s.control(request)?,
                 Err(_) => break,
             }
         }
         for _ in 0..16 {
+            if s.expired(Instant::now()) {
+                break;
+            }
             match s.rx.try_recv() {
                 Ok(result) => s.outcome(result)?,
                 Err(_) => break,
@@ -441,6 +444,51 @@ fn owner_proof(hub: &Hub, create: &wire::SessionCreate) -> Result<Option<String>
 }
 
 impl Session {
+    fn expired(&self, now: Instant) -> bool {
+        self.timed_out
+            || now.saturating_duration_since(self.started)
+                >= Duration::from_secs(self.hub.cfg.session_timeout_seconds)
+    }
+
+    fn expire(&mut self) -> Result<(), String> {
+        if self.timed_out {
+            return Ok(());
+        }
+        self.timed_out = true;
+        self.frames_held = true;
+        self.list_running = false;
+        self.list_keep_going = false;
+        let queued: Vec<u64> = self.queued.drain(..).collect();
+        for id in queued {
+            if let Some(task) = self.tasks.get_mut(&id) {
+                task.state = "stopped";
+                task.outcome = Some("stopped");
+                task.feedback = "Configured session timeout reached.".into();
+            }
+            self.task_event(id)?;
+        }
+        self.error(
+            "session_timeout",
+            "Configured session timeout reached. Input and capture must stop.",
+        )?;
+        self.finish("stopped", "Configured session timeout reached.")?;
+        self.stop_live(None)?;
+        self.frame = None;
+        self.pixels.clear();
+        self.metas.clear();
+        self.audio.clear();
+        Ok(())
+    }
+
+    fn trim_frames(&mut self) {
+        trim_frame_buffers(
+            &mut self.frame,
+            &mut self.pixels,
+            &mut self.metas,
+            self.hub.cfg.max_frames_in_memory,
+        );
+    }
+
     fn emit(&mut self, kind: &str, data: Value) -> Result<(), String> {
         self.event += 1;
         let text = wire::encode_brain(
@@ -458,6 +506,7 @@ impl Session {
     }
 
     fn error(&mut self, code: &str, message: &str) -> Result<(), String> {
+        self.secrets = self.hub.cfg.configured_secrets();
         let mut message = message.chars().take(2000).collect::<String>();
         for secret in &self.secrets {
             if secret.len() >= 8 {
@@ -759,8 +808,9 @@ impl Session {
                 }
                 let seq = meta.seq as u32;
                 self.metas.insert(seq,meta);
-                while self.metas.len()>4 { if let Some(key)=self.metas.keys().next().copied(){self.metas.remove(&key);} }
-                self.join_frame(seq)
+                self.join_frame(seq)?;
+                self.trim_frames();
+                Ok(())
             }
             ClientEvent::AxElements(mut table) => {
                 if table.table.len()>256 || table.elements.as_ref().is_some_and(|a|a.len()>MAX_ELEMENTS) || table.offscreen.as_ref().is_some_and(|a|a.len()>MAX_ELEMENTS) { return self.error("bad_elements","accessibility table exceeds its limit"); }
@@ -888,12 +938,9 @@ impl Session {
                     return self.error("bad_frame", "expected a bounded complete JPEG");
                 }
                 self.pixels.insert(seq, (ts, payload.to_vec()));
-                while self.pixels.len() > 4 {
-                    if let Some(key) = self.pixels.keys().next().copied() {
-                        self.pixels.remove(&key);
-                    }
-                }
-                self.join_frame(seq)
+                self.join_frame(seq)?;
+                self.trim_frames();
+                Ok(())
             }
             media::MediaKind::AudioIn => {
                 if let Some(bridge) = &self.live_bridge {
@@ -963,6 +1010,9 @@ impl Session {
     }
 
     fn tick(&mut self) -> Result<(), String> {
+        if self.expired(Instant::now()) {
+            return self.expire();
+        }
         self.pointer_tick()?;
         if self.manual.as_ref().is_some_and(|m| {
             m.request.cancel.load(Ordering::Acquire) || Instant::now() >= m.request.deadline
@@ -1475,6 +1525,7 @@ impl Session {
         )?;
         if check.action == Action::Allow
             && check.needs_remote
+            && self.hub.cfg.decider_enabled
             && self.hub.cfg.decider != "local"
             && !self.hub.cfg.decider.is_empty()
         {
@@ -1533,6 +1584,9 @@ impl Session {
     }
 
     fn send_command(&mut self, c: Command, frame: Frame, confirmed: bool) -> Result<(), String> {
+        if self.expired(Instant::now()) {
+            return self.expire();
+        }
         if self.frames_held
             || self.manual.as_ref().is_some_and(|m| {
                 m.request.cancel.load(Ordering::Acquire) || Instant::now() >= m.request.deadline
@@ -1599,7 +1653,10 @@ impl Session {
                 &format!("Dry run only; no input was posted. {summary}"),
             );
         }
-        if self.hub.cfg.decider == "local" || self.hub.cfg.decider.is_empty() {
+        if !self.hub.cfg.decider_enabled
+            || self.hub.cfg.decider == "local"
+            || self.hub.cfg.decider.is_empty()
+        {
             self.reply_live(json!({"ok":true,"completed":true,"verified":false}))?;
             return self.finish(
                 "done",
@@ -2254,7 +2311,10 @@ impl Session {
                     Err("screen sharing is paused".into())
                 } else if self.job.is_some() {
                     Err("the configured decider is busy".into())
-                } else if self.hub.cfg.decider == "local" || self.hub.cfg.decider.is_empty() {
+                } else if !self.hub.cfg.decider_enabled
+                    || self.hub.cfg.decider == "local"
+                    || self.hub.cfg.decider.is_empty()
+                {
                     Err("screen questions need a configured model decider".into())
                 } else if let Some(frame) = self.frame.clone() {
                     match validate_questions(&request.value["questions"]) {
@@ -2449,6 +2509,36 @@ fn same_mapping(a: &Frame, b: &Frame) -> bool {
         && a.scale == b.scale
         && a.region == b.region
 }
+fn trim_frame_buffers(
+    frame: &mut Option<Frame>,
+    pixels: &mut BTreeMap<u32, (f64, Vec<u8>)>,
+    metas: &mut BTreeMap<u32, wire::FrameMeta>,
+    limit: usize,
+) {
+    let limit = limit.clamp(1, 64);
+    if let Some(current) = frame.as_ref() {
+        pixels.retain(|seq, _| *seq > current.seq);
+        metas.retain(|seq, _| *seq > current.seq);
+    }
+    // A binary frame normally arrives before its metadata. At a limit of one,
+    // let that newer pending frame replace the last completed frame.
+    if frame.is_some() && pixels.len() >= limit {
+        *frame = None;
+    }
+    let pending_limit = limit.saturating_sub(usize::from(frame.is_some()));
+    while pixels.len() > pending_limit {
+        if let Some(seq) = pixels.keys().next().copied() {
+            pixels.remove(&seq);
+            metas.remove(&seq);
+        }
+    }
+    while metas.len() > limit {
+        if let Some(seq) = metas.keys().next().copied() {
+            metas.remove(&seq);
+        }
+    }
+}
+
 fn jpeg_dimensions(bytes: &[u8]) -> Option<(u32, u32)> {
     if !bytes.starts_with(&[0xff, 0xd8]) {
         return None;
@@ -2485,4 +2575,54 @@ fn jpeg_dimensions(bytes: &[u8]) -> Option<(u32, u32)> {
         i += len;
     }
     None
+}
+
+#[cfg(test)]
+mod frame_retention_tests {
+    use super::*;
+
+    fn frame(seq: u32) -> Frame {
+        Frame {
+            seq,
+            captured: 0.0,
+            width: 1,
+            height: 1,
+            display: 1,
+            scale: 1.0,
+            region: None,
+            jpeg: vec![0xff],
+        }
+    }
+
+    fn meta(seq: u32) -> wire::FrameMeta {
+        serde_json::from_value(json!({"seq":seq})).unwrap()
+    }
+
+    #[test]
+    fn one_frame_limit_preserves_new_binary_until_its_metadata_arrives() {
+        let mut current = Some(frame(1));
+        let mut pixels = BTreeMap::from([(2, (0.0, vec![2]))]);
+        let mut metas = BTreeMap::new();
+        trim_frame_buffers(&mut current, &mut pixels, &mut metas, 1);
+        assert!(current.is_none());
+        assert!(pixels.contains_key(&2));
+        metas.insert(2, meta(2));
+        trim_frame_buffers(&mut current, &mut pixels, &mut metas, 1);
+        assert!(pixels.contains_key(&2) && metas.contains_key(&2));
+    }
+
+    #[test]
+    fn completed_frame_drops_stale_buffers_and_keeps_newest_pending_frames() {
+        let mut current = Some(frame(5));
+        let mut pixels = (1..=8).map(|seq| (seq, (0.0, vec![seq as u8]))).collect();
+        let mut metas = (1..=8).map(|seq| (seq, meta(seq))).collect();
+        trim_frame_buffers(&mut current, &mut pixels, &mut metas, 3);
+        assert!(current.is_none());
+        assert_eq!(pixels.keys().copied().collect::<Vec<_>>(), vec![6, 7, 8]);
+        assert_eq!(metas.keys().copied().collect::<Vec<_>>(), vec![6, 7, 8]);
+        current = Some(frame(8));
+        trim_frame_buffers(&mut current, &mut pixels, &mut metas, 3);
+        assert_eq!(current.unwrap().seq, 8);
+        assert!(pixels.is_empty() && metas.is_empty());
+    }
 }

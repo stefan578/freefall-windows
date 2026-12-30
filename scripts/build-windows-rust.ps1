@@ -8,7 +8,7 @@ if ($PSVersionTable.PSEdition -eq "Core" -and -not $IsWindows) { throw "This pac
 if (-not $OutputDirectory) { $OutputDirectory = Join-Path $repoRoot "dist/windows-rust" }
 $OutputDirectory = [System.IO.Path]::GetFullPath($OutputDirectory)
 if (-not $SkipTests) {
-    & cargo test --manifest-path $manifest --locked --workspace
+    & cargo test --manifest-path $manifest --locked --workspace -- --test-threads=1
     if ($LASTEXITCODE -ne 0) { throw "Rust tests failed." }
 }
 $buildArgs = @("build", "--manifest-path", $manifest, "--locked", "-p", "freefall-app", "--bin", "freefall")
@@ -31,6 +31,10 @@ Get-ChildItem -LiteralPath (Join-Path $repoRoot "rust/runtime/assets/speech") -F
     Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $noticeDirectory $_.Name) -Force
 }
 Copy-Item -LiteralPath (Join-Path $repoRoot "WINDOWS-RUST.md") -Destination (Join-Path $OutputDirectory "README.md") -Force
+Copy-Item -LiteralPath (Join-Path $repoRoot "config.toml") -Destination (Join-Path $OutputDirectory "config.toml") -Force
+Copy-Item -LiteralPath (Join-Path $repoRoot "CONFIGURATION.md") -Destination (Join-Path $OutputDirectory "CONFIGURATION.md") -Force
+Copy-Item -LiteralPath (Join-Path $repoRoot "CONTRIBUTORS.md") -Destination (Join-Path $OutputDirectory "CONTRIBUTORS.md") -Force
+Copy-Item -LiteralPath (Join-Path $repoRoot "CONTRIBUTIONS.md") -Destination (Join-Path $OutputDirectory "CONTRIBUTIONS.md") -Force
 $launcher = @('@echo off', 'start "Freefall" "%~dp0freefall.exe" gui', '') -join [Environment]::NewLine
 [System.IO.File]::WriteAllText((Join-Path $OutputDirectory "Start-Freefall.cmd"), $launcher, [System.Text.Encoding]::ASCII)
 $packageHashes = Get-ChildItem -LiteralPath $OutputDirectory -File | Where-Object { $_.Name -ne "SHA256SUMS" } | Sort-Object Name | ForEach-Object {

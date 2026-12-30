@@ -10,7 +10,9 @@ use serde_json::{Map, Value, json};
 
 use crate::{
     Config,
-    providers::{Message, bounded_bytes, checked, http_client, image_url, mime},
+    providers::{
+        Message, async_bounded_bytes, async_http_client, checked, image_url, mime, spawn_http,
+    },
 };
 
 const RISK: &str = "Is executing this computer action right now irreversible and high-risk? High only for: sending a message, email or post (pressing Send, or Return in a message box), deleting files or data, purchases and payments, entering a password or other credentials. Everything else is low, even when it changes something: opening, navigating, scrolling, typing into ordinary fields, editing a draft, saving, closing or quitting an app, dragging, copying, pasting.";
@@ -327,22 +329,14 @@ fn post(
     if bytes.len() > 4_500_000 {
         return Err(malformed("decision request exceeds 4.5 MB"));
     }
-    let key = if vendor == "nemotron" {
-        None
-    } else {
-        Some(
-            config
-                .api_key(vendor)?
-                .ok_or_else(|| malformed(&format!("no API key for {vendor}")))?,
-        )
-    };
-    let mut request = http_client(config)?
+    let key = config.api_key(vendor)?;
+    let mut request = async_http_client()?
         .post(format!("{}/{path}", config.base_url(vendor)?))
-        .timeout(Duration::from_secs(if vendor == "nemotron" {
-            10
-        } else {
-            30
-        }))
+        .timeout(Duration::from_secs(
+            config
+                .request_timeout_seconds
+                .min(if vendor == "nemotron" { 10 } else { 30 }),
+        ))
         .header("Content-Type", "application/json")
         .body(bytes);
     if let Some(key) = key {
@@ -356,9 +350,9 @@ fn post(
         request = request.header("TypeSafe-Danger-Zone-Images", "true");
     }
     let (tx, rx) = mpsc::sync_channel(1);
-    std::thread::spawn(move || {
-        let result = (|| {
-            let response = request.send().map_err(|e| {
+    let _task = spawn_http(async move {
+        let result: Result<Value, String> = async {
+            let response = request.send().await.map_err(|e| {
                 format!(
                     "decision unavailable: {}",
                     if e.is_timeout() {
@@ -369,7 +363,8 @@ fn post(
                 )
             })?;
             let status = response.status().as_u16();
-            let bytes = bounded_bytes(response, 1_048_576)
+            let bytes = async_bounded_bytes(response, 1_048_576)
+                .await
                 .map_err(|_| malformed("reply exceeds size limit or could not be read"))?;
             if status >= 400 {
                 let no_credit = serde_json::from_slice::<Value>(&bytes)
@@ -400,9 +395,10 @@ fn post(
                 );
             }
             serde_json::from_slice(&bytes).map_err(|_| malformed("reply is not JSON"))
-        })();
-        let _ = tx.send(result);
-    });
+        }
+        .await;
+        let _ = tx.try_send(result);
+    })?;
     loop {
         checked(cancel)?;
         match rx.recv_timeout(Duration::from_millis(40)) {
@@ -430,6 +426,9 @@ pub fn decide(
         return Err(malformed("decision evidence exceeds size limit"));
     }
     checked(cancel)?;
+    if !config.decider_enabled {
+        return local_answers(&qs, prompt);
+    }
     decide_spec(config, &config.decider, &qs, prompt, image, cancel)
 }
 
@@ -499,7 +498,7 @@ fn decide_spec(
                 .collect::<Result<Vec<_>, _>>()?,
         ));
     }
-    if matches!(vendor, "local" | "heuristic" | "none") {
+    if matches!(vendor, "local" | "heuristic" | "none" | "off") {
         return local_answers(qs, prompt);
     }
     if vendor == "fake" {
@@ -532,13 +531,37 @@ fn decide_spec(
             start.elapsed().as_secs_f64() * 1000.0,
         );
     }
+    let native_decision = match vendor {
+        "openai" => rest.is_empty() || rest == "gpt-6-luna",
+        "gemini" => {
+            rest.is_empty()
+                || matches!(
+                    rest.trim_start_matches("models/"),
+                    "gemini-decision-1" | "gemini-decision-2"
+                )
+        }
+        "openai-decisions" | "decisions" | "gemini-decision" | "jev" | "typesafe" | "nemotron"
+        | "liquid" => true,
+        _ => false,
+    };
+    if vendor != "structured" && !native_decision && config.provider_settings(vendor).is_ok() {
+        return decide_spec(
+            config,
+            &format!("structured:{spec}"),
+            qs,
+            prompt,
+            image,
+            cancel,
+        );
+    }
     if vendor == "structured" {
         if rest.is_empty() {
             return Err(malformed("structured needs a provider spec"));
         }
         let mut config = config.clone();
         config.provider = rest.into();
-        config.max_tokens = config.max_tokens.max(800).max(128 * qs.len() as u32);
+        config.planner_enabled = true;
+        config.temperature = config.decider_temperature;
         let questions=qs.iter().map(|q|json!({"name":q.name,"type":q.kind,"instructions":q.instructions,"options":q.options,"levels":if q.kind=="score"{json!(q.levels.len())}else{Value::Null}})).collect::<Vec<_>>();
         let messages = vec![
             Message {

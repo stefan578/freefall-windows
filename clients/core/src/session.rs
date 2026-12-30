@@ -42,6 +42,9 @@ pub struct ClientConfig {
     /// Black out password manager windows in every frame (on by default;
     /// `--show-password-managers` turns it off).
     pub hide_password_managers: bool,
+    /// Frame-coordinate mappings retained for commands; encoded pixels are
+    /// sent synchronously and are not retained by this client.
+    pub max_frames_in_memory: usize,
 }
 
 impl ClientConfig {
@@ -55,6 +58,7 @@ impl ClientConfig {
             platform: platform_of(client_name).map(str::to_string),
             owner_token: None,
             hide_password_managers: true,
+            max_frames_in_memory: 16,
         }
     }
 }
@@ -175,7 +179,6 @@ fn leaves_field_then_types(line: &Line) -> bool {
     }
 }
 
-const KEEP_FRAMES: usize = 16;
 const KEEP_TABLES: usize = 8;
 /// How long after a command a focus read is sent again: the brain counts a
 /// `client.state` focus only once it arrives 1.2 s after a line that may
@@ -743,6 +746,10 @@ impl<T: Transport> Client<T> {
             );
             plan.hide_password_managers = true;
         }
+        plan.hide.extend(privacy::hidden_rects(
+            &self.b.capture.hidden_app_windows_for(plan.target_pid),
+            plan.region,
+        ));
         // Commands run in this same loop, so every input acknowledged so far
         // was posted before this instant and none during the grab.
         let captured = self.now();
@@ -814,7 +821,7 @@ impl<T: Transport> Client<T> {
                 }
             }
         }
-        while self.frames.len() > KEEP_FRAMES {
+        while self.frames.len() > self.cfg.max_frames_in_memory.clamp(1, 64) {
             self.frames.pop_front();
         }
         if let Some(target) = self.binding() {
@@ -1629,6 +1636,22 @@ impl<T: Transport> Drop for Client<T> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn retained_frame_mappings_follow_the_configured_limit() {
+        let (mut c, mut brain) = client(None);
+        c.cfg.max_frames_in_memory = 2;
+        created(&mut brain);
+        c.start(Duration::from_secs(1)).unwrap();
+        for _ in 0..5 {
+            assert!(c.capture_once().unwrap());
+        }
+        assert_eq!(c.frames.iter().map(|(seq, _)| *seq).collect::<Vec<_>>(), vec![4, 5]);
+        c.cfg.max_frames_in_memory = 0;
+        assert!(c.capture_once().unwrap());
+        assert_eq!(c.frames.len(), 1);
+        assert_eq!(c.frames[0].0, 6);
+    }
 
     #[test]
     fn a_typed_lines_read_back_is_named_in_observed() {

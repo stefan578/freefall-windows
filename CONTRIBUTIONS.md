@@ -4,11 +4,11 @@ Baseline: `07f946267b24154658c5506bef07ae13e83a074e`. Target: this port snapshot
 
 | Category | Changed files | Added lines | Removed lines |
 |---|---:|---:|---:|
-| Rust source and tests | 52 | 22802 | 23 |
-| Cargo manifests | 6 | 138 | 4 |
-| Lockfile | 1 | 4261 | 0 |
+| Rust source and tests | 61 | 25329 | 33 |
+| Cargo manifests | 6 | 139 | 4 |
+| Lockfile | 1 | 4624 | 0 |
 | Fixtures | 4 | 9503 | 0 |
-| Documentation and packaging | 37 | 8506 | 793 |
+| Documentation and packaging | 40 | 9400 | 1442 |
 | Binary assets | 3 | 0 | 0 |
 
 Counts come from git diff --numstat --no-renames. Binary files have no line count.

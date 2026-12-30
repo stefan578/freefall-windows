@@ -337,10 +337,23 @@ pub struct WinCapture {
     streams: HashMap<isize, Stream>,
     /// Private mode: the bound app instance. None: full screen only.
     target: Option<TargetBinding>,
+    jpeg_quality: u8,
+    hidden_apps: Vec<String>,
 }
 
 impl WinCapture {
     pub fn new(target: Option<TargetBinding>) -> Result<WinCapture, String> {
+        Self::with_options(target, 70, Vec::new())
+    }
+
+    pub fn with_options(
+        target: Option<TargetBinding>,
+        jpeg_quality: u8,
+        hidden_apps: Vec<String>,
+    ) -> Result<WinCapture, String> {
+        if !(1..=100).contains(&jpeg_quality) {
+            return Err("capture: JPEG quality must be 1..100".into());
+        }
         let mut session = 0u32;
         // SAFETY: a plain out-parameter call on this process's own id.
         let session = unsafe { ProcessIdToSessionId(GetCurrentProcessId(), &mut session) }
@@ -363,6 +376,8 @@ impl WinCapture {
             monitors,
             streams: HashMap::new(),
             target,
+            jpeg_quality,
+            hidden_apps,
         })
     }
 
@@ -443,7 +458,7 @@ impl WinCapture {
     fn encode(&self, img: Bgra, owner: Option<TargetBinding>) -> Result<Frame, String> {
         let img = frame::fit(img, frame::MAX_EDGE);
         Ok(Frame {
-            jpeg: self.jpeg.encode(&img)?,
+            jpeg: self.jpeg.encode_quality(&img, f32::from(self.jpeg_quality) / 100.0)?,
             width: img.width,
             height: img.height,
             owner,
@@ -509,7 +524,8 @@ impl Capture for WinCapture {
             // Full screen: the monitor, cropped to the plan's region.
             let (img, rect) = self.monitor_stream(display)?;
             let mut img = frame::crop(img, [rect[0] as f64, rect[1] as f64], plan.region)?;
-            let hide = plan.hidden_after_grab(|| probe::password_manager_windows_for(plan.target_pid));
+            let mut hide = plan.hidden_after_grab(|| probe::password_manager_windows_for(plan.target_pid));
+            hide.extend(probe::hidden_app_windows_for(plan.target_pid, &self.hidden_apps));
             black_out(&mut img.data, img.width, img.height, 4, plan.region, &hide);
             return self.encode(img, None);
         };
@@ -592,7 +608,8 @@ impl Capture for WinCapture {
         // A refused window is painted black in its place in the paint order,
         // so the windows under it never show where it really sits.
         let mut img = frame::composite_windows(plan.region, &wanted, &read);
-        let hide = plan.hidden_after_grab(|| probe::password_manager_windows_for(plan.target_pid));
+        let mut hide = plan.hidden_after_grab(|| probe::password_manager_windows_for(plan.target_pid));
+        hide.extend(probe::hidden_app_windows_for(plan.target_pid, &self.hidden_apps));
         black_out(&mut img.data, img.width, img.height, 4, plan.region, &hide);
         self.encode(img, Some(target))
     }
@@ -603,5 +620,9 @@ impl Capture for WinCapture {
 
     fn password_manager_windows_for(&self, target_pid: Option<u32>) -> Vec<[f64; 4]> {
         probe::password_manager_windows_for(target_pid)
+    }
+
+    fn hidden_app_windows_for(&self, target_pid: Option<u32>) -> Vec<[f64; 4]> {
+        probe::hidden_app_windows_for(target_pid, &self.hidden_apps)
     }
 }

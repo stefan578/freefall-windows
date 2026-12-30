@@ -263,3 +263,66 @@ fn local_score_api_uses_reference_risk_levels() {
         );
     }
 }
+
+#[test]
+fn ordinary_registered_models_share_the_planner_chat_client() {
+    let answer = json!({"answers":[{"name":"risk","type":"score","score":2}]}).to_string();
+    let (base, rx, worker) = fixture(vec![(
+        200,
+        json!({"choices":[{"message":{"content":answer},"finish_reason":"stop"}]}),
+    )]);
+    let mut c = Config {
+        decider: "nvidia:nvidia/vision-model:fixture".into(),
+        decider_temperature: 0.15,
+        planner_enabled: false,
+        ..Config::default()
+    };
+    c.providers.insert(
+        "nvidia".into(),
+        freefall_runtime::config::ProviderConfig {
+            base_url: base,
+            api_key_env: "NVIDIA_FIXTURE_UNUSED_KEY".into(),
+            require_key: true,
+        },
+    );
+    c.keys
+        .insert("nvidia".into(), "nvidia-decision-fixture".into());
+    let result = decisions::risk(
+        &c,
+        "Inspect action",
+        Some(b"\xff\xd8\xff"),
+        &AtomicBool::new(false),
+    )
+    .unwrap();
+    assert_eq!(result["risk"], 0.5);
+    let request = rx.recv_timeout(Duration::from_secs(2)).unwrap();
+    assert!(request.starts_with("POST /chat/completions "));
+    assert!(
+        request
+            .to_ascii_lowercase()
+            .contains("authorization: bearer nvidia-decision-fixture")
+    );
+    let data = body(&request);
+    assert_eq!(data["model"], "nvidia/vision-model:fixture");
+    assert_eq!(data["temperature"], 0.15);
+    assert_eq!(data["messages"][1]["content"][0]["type"], "image_url");
+    worker.join().unwrap();
+}
+
+#[test]
+fn disabled_decider_uses_local_rules_without_resolving_remote_credentials() {
+    let c = Config {
+        decider: "unregistered:model".into(),
+        decider_enabled: false,
+        ..Config::default()
+    };
+    assert_eq!(
+        decisions::risk(&c, "send email", None, &AtomicBool::new(false)).unwrap()["risk"],
+        1.0
+    );
+    assert!(
+        decisions::finish(&c, "Task", None, &AtomicBool::new(false))
+            .unwrap_err()
+            .contains("unverified")
+    );
+}

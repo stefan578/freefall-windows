@@ -6,7 +6,10 @@ use std::time::{Duration, Instant};
 
 use eframe::egui::{self, Color32, RichText};
 use freefall_brain::BrainHandle;
-use freefall_desktop_core::{DesktopCommand, DesktopEvent, DesktopSession, Mode, SessionOptions};
+use freefall_desktop_core::{
+    CaptureOptions, DesktopCommand, DesktopEvent, DesktopSession, Mode, SessionOptions,
+};
+use freefall_runtime::config::ProviderConfig;
 use freefall_runtime::{Config, credentials, default_config_path};
 use serde_json::Value;
 
@@ -102,6 +105,9 @@ struct FreefallApp {
     key_value: String,
     endpoint_vendor: String,
     endpoint_value: String,
+    endpoint_key_env: String,
+    endpoint_require_key: bool,
+    hidden_apps_text: String,
     routine_name: String,
     routine_json: String,
     routine_candidate: Option<freefall_protocol::brain::RoutinePlan>,
@@ -136,6 +142,7 @@ impl FreefallApp {
         let saved = loaded.unwrap_or_default();
         let (job_tx, job_rx) = mpsc::channel();
         let secrets = store::configured_secrets(&config);
+        let hidden_apps_text = config.hidden_apps.join("\n");
         Self {
             config,
             secrets,
@@ -177,10 +184,13 @@ impl FreefallApp {
             integration,
             speaker,
             player: None,
-            key_vendor: "openai".into(),
+            key_vendor: "nvidia".into(),
             key_value: String::new(),
-            endpoint_vendor: "ollama".into(),
-            endpoint_value: String::new(),
+            endpoint_vendor: "nvidia".into(),
+            endpoint_value: "https://integrate.api.nvidia.com/v1".into(),
+            endpoint_key_env: "NVIDIA_API_KEY".into(),
+            endpoint_require_key: true,
+            hidden_apps_text,
             routine_name: String::new(),
             routine_json: String::new(),
             routine_candidate: None,
@@ -272,11 +282,12 @@ impl FreefallApp {
             self.status = "Accept the sharing details before starting.".into();
             return;
         }
-        if self.mode == Mode::Drive && !self.drive_consent {
+        let mode = crate::effective_mode(&self.config, self.mode);
+        if mode == Mode::Drive && !self.drive_consent {
             self.status = "Drive needs its separate input-control approval.".into();
             return;
         }
-        if self.mode == Mode::Background && self.target.trim().is_empty() {
+        if mode == Mode::Background && self.target.trim().is_empty() {
             self.status = "Background needs one target app.".into();
             return;
         }
@@ -286,7 +297,14 @@ impl FreefallApp {
         self.lines.clear();
         self.job_cancel = Arc::new(AtomicBool::new(false));
         let mut config = self.config.clone();
-        config.dry_run = self.mode.posts_nothing();
+        config.dry_run |= mode == Mode::DryRun;
+        let capture = CaptureOptions {
+            jpeg_quality: config.jpeg_quality,
+            max_frames_in_memory: config.max_frames_in_memory,
+            hidden_apps: config.hidden_apps.clone(),
+        };
+        let dry_run = config.dry_run;
+        let timeout_seconds = config.session_timeout_seconds;
         let mut brain = match freefall_brain::spawn(config) {
             Ok(b) => b,
             Err(e) => {
@@ -303,10 +321,13 @@ impl FreefallApp {
         let options = SessionOptions {
             brain_url: brain.url.clone(),
             owner_token: Some(brain.owner_token.clone()),
-            mode: self.mode,
+            mode,
             target_app: (!self.target.trim().is_empty()).then(|| self.target.trim().to_owned()),
             fake: self.fake,
             drive_consent: self.drive_consent,
+            capture,
+            dry_run,
+            timeout_seconds,
         };
         match freefall_desktop_core::start(options) {
             Ok(session) => {
@@ -318,7 +339,7 @@ impl FreefallApp {
                     (
                         self.request.trim().to_owned(),
                         (!self.target.trim().is_empty()).then(|| self.target.trim().to_owned()),
-                        mode_label(self.mode).into(),
+                        mode_label(mode).into(),
                     )
                 });
                 self.session = Some(session);
@@ -774,7 +795,7 @@ impl FreefallApp {
             });
         });
         ui.label(
-            RichText::new(match self.mode {
+            RichText::new(match crate::effective_mode(&self.config, self.mode) {
                 Mode::DryRun => "Plan and show commands. Input stays off.",
                 Mode::Guide => "Explain the next steps. Input stays off.",
                 Mode::Background => "Act inside one bound app with UI Automation.",
@@ -783,6 +804,12 @@ impl FreefallApp {
             .small()
             .color(Color32::GRAY),
         );
+        if self.config.dry_run {
+            ui.colored_label(
+                Color32::LIGHT_BLUE,
+                "Configuration forces Dry run. Mouse and keyboard input stay off.",
+            );
+        }
         ui.add_space(12.0);
         let destinations = sharing_destinations(&self.config);
         let mut live_config = self.config.clone();
@@ -888,6 +915,14 @@ impl FreefallApp {
                     .hint_text("Auto, or an ISO code such as en")
                     .desired_width(200.0),
             );
+        });
+        ui.horizontal(|ui| {
+            ui.label("Local transcription URL");
+            ui.text_edit_singleline(&mut self.config.stt_local_url);
+        });
+        ui.horizontal(|ui| {
+            ui.label("Live end-of-speech pause, milliseconds");
+            ui.add(egui::DragValue::new(&mut self.config.end_of_speech_pause_ms).range(100..=5000));
         });
         ui.label("Local parakeet, canary, and whisper models run on this computer. whisper-local uses a loopback server. Other speech providers receive microphone audio.");
         ui.add_space(15.0);
@@ -1260,6 +1295,22 @@ impl FreefallApp {
                 ui.label("Decider");
                 ui.text_edit_singleline(&mut self.config.decider);
                 ui.end_row();
+                ui.label("Use model decider");
+                ui.checkbox(&mut self.config.decider_enabled, "Enabled");
+                ui.end_row();
+                ui.label("Rehearse every action");
+                ui.checkbox(&mut self.config.dry_run, "Dry run: input disabled");
+                ui.end_row();
+                ui.label("Confirm sensitive actions");
+                ui.checkbox(&mut self.config.confirmations, "Ask before acting");
+                ui.end_row();
+                ui.label("Planner temperature");
+                ui.add(
+                    egui::DragValue::new(&mut self.config.temperature)
+                        .speed(0.05)
+                        .range(0.0..=2.0),
+                );
+                ui.end_row();
                 ui.label("Max turns");
                 ui.add(egui::DragValue::new(&mut self.config.max_turns).range(1..=1000));
                 ui.end_row();
@@ -1271,8 +1322,34 @@ impl FreefallApp {
                     egui::DragValue::new(&mut self.config.request_timeout_seconds).range(5..=600),
                 );
                 ui.end_row();
+                ui.label("Session timeout, seconds");
+                ui.add(
+                    egui::DragValue::new(&mut self.config.session_timeout_seconds).range(1..=3600),
+                );
+                ui.end_row();
+                ui.label("JPEG quality");
+                ui.add(egui::DragValue::new(&mut self.config.jpeg_quality).range(1..=100));
+                ui.end_row();
+                ui.label("Retained screen frames");
+                ui.add(egui::DragValue::new(&mut self.config.max_frames_in_memory).range(1..=16));
+                ui.end_row();
             });
-        ui.small("Providers: openai, anthropic, gemini, openrouter, deepseek, vercel, ollama, lmstudio, vllm, openai-compatible, codex, fake. Format: vendor:model.");
+        ui.small("Select provider:model. Registered custom providers use OpenAI-compatible routing; model names can contain more colons.");
+        if ui.button("Use NVIDIA vision endpoint").clicked() {
+            self.config.provider = "nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b".into();
+            self.config.decider = "local".into();
+            self.share_accepted = false;
+            self.status =
+                "NVIDIA selected. Set NVIDIA_API_KEY or save the nvidia key below.".into();
+        }
+        ui.small("NVIDIA labels this endpoint available for free prototyping. An account/key and provider limits apply.");
+        ui.collapsing("Hidden applications", |ui| {
+            ui.label("One process name or window-title fragment per line. Matching windows are masked before transmission.");
+            if ui.add(egui::TextEdit::multiline(&mut self.hidden_apps_text).desired_rows(3)).changed() {
+                self.config.hidden_apps = self.hidden_apps_text.lines().map(str::trim).filter(|s| !s.is_empty()).map(str::to_owned).collect();
+                self.share_accepted = false;
+            }
+        });
         ui.collapsing("Codex CLI",|ui|{
             ui.label("Use an installed Codex CLI with its existing login. Select codex:MODEL as the planner.");
             ui.label("Absolute path to codex.exe");
@@ -1318,19 +1395,47 @@ impl FreefallApp {
         });
         ui.add_space(10.0);
         ui.group(|ui| {
-            ui.label("Custom endpoint");
+            ui.label("Provider registry");
             ui.horizontal(|ui| {
                 ui.label("Vendor");
                 ui.text_edit_singleline(&mut self.endpoint_vendor);
             });
+            ui.label("API base URL");
             ui.text_edit_singleline(&mut self.endpoint_value);
-            if ui.button("Set endpoint").clicked() {
-                self.config.base_urls.insert(
-                    self.endpoint_vendor.trim().into(),
-                    self.endpoint_value.trim().into(),
-                );
-                self.status = "Endpoint changed in memory. Save settings to keep it.".into();
-            }
+            ui.label("Key environment variable name");
+            ui.text_edit_singleline(&mut self.endpoint_key_env);
+            ui.checkbox(&mut self.endpoint_require_key, "Require an API key");
+            ui.horizontal(|ui| {
+                if ui.button("Load provider").clicked() {
+                    match self.config.provider_settings(self.endpoint_vendor.trim()) {
+                        Ok(settings) => {
+                            self.endpoint_value = settings.base_url;
+                            self.endpoint_key_env = settings.api_key_env;
+                            self.endpoint_require_key = settings.require_key;
+                            self.status = "Provider loaded.".into();
+                        }
+                        Err(error) => self.status = error,
+                    }
+                }
+                if ui.button("Apply provider").clicked() {
+                    let settings = ProviderConfig {
+                        base_url: self.endpoint_value.trim().into(),
+                        api_key_env: self.endpoint_key_env.trim().into(),
+                        require_key: self.endpoint_require_key,
+                    };
+                    match self
+                        .config
+                        .set_provider_settings(self.endpoint_vendor.trim(), settings)
+                    {
+                        Ok(()) => {
+                            self.share_accepted = false;
+                            self.refresh_secrets();
+                            self.status = "Provider changed. Save settings to keep it.".into();
+                        }
+                        Err(error) => self.status = error,
+                    }
+                }
+            });
         });
         ui.collapsing("Pointer lane",|ui|{
             ui.label("Dexter is optional. Keep off unless a compatible pointer endpoint is configured. The lane requires a private target app and uses the same action approvals.");
@@ -1351,6 +1456,8 @@ impl FreefallApp {
                 match Config::load(Some(&self.config_path)) {
                     Ok(c) => {
                         self.config = c;
+                        self.hidden_apps_text = self.config.hidden_apps.join("\n");
+                        self.refresh_secrets();
                         self.share_accepted = false;
                         self.status = "Settings reloaded.".into();
                     }
@@ -1476,7 +1583,9 @@ pub(crate) fn sharing_destinations(config: &Config) -> String {
         freefall_runtime::providers::provider_destination(&lane)
             .unwrap_or_else(|error| format!("unavailable ({error})"))
     };
-    let decider = if config.decider.is_empty() || config.decider == "local" {
+    let decider = if !config.decider_enabled {
+        "disabled; deterministic checks remain local".into()
+    } else if config.decider.is_empty() || config.decider == "local" {
         "on-device checks; no network".into()
     } else {
         destination(&config.decider)
@@ -1704,5 +1813,34 @@ mod tests {
         assert!(app.saved.recorded_routines.is_empty());
         assert!(!app.saved_path.exists());
         assert!(app.status.contains("public label"));
+    }
+
+    #[test]
+    fn configured_dry_run_overrides_drive_before_starting_a_session() {
+        let mut app = app();
+        app.mode = Mode::Drive;
+        app.config.dry_run = true;
+        app.drive_consent = false;
+        app.share_accepted = true;
+        app.accepted_disclosure = Some(app.disclosure());
+        app.start_session(false, false);
+        assert!(app.session.is_some(), "{}", app.status);
+        assert_eq!(
+            crate::effective_mode(&app.config, Mode::Drive),
+            Mode::DryRun
+        );
+        app.stop();
+    }
+
+    #[test]
+    fn disabled_decider_has_no_remote_sharing_destination() {
+        let config = Config {
+            decider: "gemini:test".into(),
+            decider_enabled: false,
+            ..Default::default()
+        };
+        let disclosure = sharing_destinations(&config);
+        assert!(disclosure.contains("disabled; deterministic checks remain local"));
+        assert!(!disclosure.contains("generativelanguage.googleapis.com"));
     }
 }

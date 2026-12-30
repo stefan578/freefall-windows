@@ -13,6 +13,17 @@ Open Start-Freefall.cmd in the portable package, or run freefall.exe gui.
 The first run offers a simulated desktop with fake:demo. Choose Settings to
 enter a real provider as vendor:model and save its API key in Windows
 Credential Manager. Environment-variable keys also work.
+Clipboard support is enabled for text fields, including the password field.
+Click the API key field and use Ctrl+V, then Save key.
+
+The package also includes a NVIDIA vision configuration. To load it explicitly
+from PowerShell in the extracted folder, run:
+
+    ./freefall.exe --config ./config.toml gui
+
+Or use the NVIDIA preset in Settings and save the `nvidia` API key there.
+`Start-Freefall.cmd` uses normal user configuration discovery; it does not
+automatically load the package's config.toml. See [configuration](CONFIGURATION.md).
 
 In Task, choose Dry run, Guide, Background or Drive. Private app binds to one
 running application by name or pid:N. Background requires a target app.
@@ -21,14 +32,14 @@ has a separate control approval. Stop or Esc twice ends the session.
 
 ## Build
 
-Windows x64, Rust 1.95 or later, Visual Studio C++ build tools and a Windows SDK.
+Windows x64, tested with Rust 1.100.0, Visual Studio C++ build tools and a Windows SDK.
 The dependency graph is pinned by rust/Cargo.lock.
 
     powershell -NoProfile -File scripts/build-windows-rust.ps1
 
 Direct commands:
 
-    cargo test --manifest-path rust/Cargo.toml --locked --workspace
+    cargo test --manifest-path rust/Cargo.toml --locked --workspace -- --test-threads=1
     cargo build --manifest-path rust/Cargo.toml --locked --release -p freefall-app --bin freefall
 
 ## Offline check
@@ -41,9 +52,10 @@ posts no input. A successful demo does not test real desktop input or model acce
 
 ## Configuration and data
 
-The configuration file is %USERPROFILE%/.config/freefall/config.toml, unless
-FREEFALL_CONFIG or --config selects another file. API key values are not
-serialized there. The native desktop keeps its own notes, saved requests and
+The default configuration file is %APPDATA%/Freefall/config.toml. The original
+%USERPROFILE%/.config/freefall/config.toml is a fallback when the default file
+is absent. FREEFALL_CONFIG or --config selects a file explicitly. API key values
+are not serialized there. The native desktop keeps its own notes, saved requests and
 optional history under %LOCALAPPDATA%/Freefall/native/desktop.json.
 
 Speech recording begins only after an explicit Record or Live action. Push to

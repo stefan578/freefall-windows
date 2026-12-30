@@ -35,6 +35,13 @@ impl Jpeg {
     }
 
     pub fn encode(&self, img: &Bgra) -> Result<Vec<u8>, String> {
+        self.encode_quality(img, QUALITY)
+    }
+
+    pub fn encode_quality(&self, img: &Bgra, quality: f32) -> Result<Vec<u8>, String> {
+        if !quality.is_finite() || !(0.01..=1.0).contains(&quality) {
+            return Err("jpeg: quality must be finite and between 0.01 and 1.0".into());
+        }
         let (stride, rows) = to_bgr24(img);
         // SAFETY: every pointer below is valid for its call; COM objects are
         // released when they drop.
@@ -61,7 +68,7 @@ impl Jpeg {
                     Anonymous: VARIANT_0 {
                         Anonymous: ManuallyDrop::new(VARIANT_0_0 {
                             vt: VT_R4,
-                            Anonymous: VARIANT_0_0_0 { fltVal: QUALITY },
+                            Anonymous: VARIANT_0_0_0 { fltVal: quality },
                             ..Default::default()
                         }),
                     },

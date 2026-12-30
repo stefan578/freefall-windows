@@ -223,6 +223,23 @@ pub fn password_manager_windows_for(target_pid: Option<u32>) -> Vec<[f64; 4]> {
     winlist::password_manager_rects_for(&raw_windows(), target_pid, &exe, &title)
 }
 
+pub fn hidden_app_windows_for(target_pid: Option<u32>, patterns: &[String]) -> Vec<[f64; 4]> {
+    if patterns.is_empty() {
+        return Vec::new();
+    }
+    let seen = std::cell::RefCell::new(std::collections::HashMap::new());
+    let exe = |pid: u32| seen.borrow_mut().entry(pid).or_insert_with(|| image_path(pid)).clone();
+    winlist::hidden_app_rects_for(&raw_windows(), target_pid, patterns, &exe, &title)
+}
+
+pub fn is_hidden_window(raw: isize, patterns: &[String]) -> bool {
+    if patterns.is_empty() {
+        return false;
+    }
+    let (pid, _) = owner_of(hwnd(raw));
+    image_path(pid).is_none_or(|path| freefall_client_core::privacy::is_hidden_app(&path, &title(raw), patterns))
+}
+
 /// The real process probe for the frame guard.
 pub struct WinProbe;
 

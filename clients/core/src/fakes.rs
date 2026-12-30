@@ -28,6 +28,9 @@ pub struct FakeCapture {
     pub password_managers: Rc<RefCell<Vec<[f64; 4]>>>,
     /// The target pid each password manager read was scoped to.
     pub password_manager_targets: Rc<RefCell<Vec<Option<u32>>>>,
+    pub hidden_apps: Rc<RefCell<Vec<[f64; 4]>>>,
+    pub hidden_app_targets: Rc<RefCell<Vec<Option<u32>>>>,
+    pub hidden_opens_during_grab: Rc<RefCell<Vec<[f64; 4]>>>,
     /// Every plan `grab` was given, in order.
     pub plans: Rc<RefCell<Vec<CapturePlan>>>,
     /// Password manager windows that open while the next grab runs.
@@ -57,6 +60,9 @@ impl FakeCapture {
             grabs: Rc::new(RefCell::new(0)),
             password_managers: Rc::default(),
             password_manager_targets: Rc::default(),
+            hidden_apps: Rc::default(),
+            hidden_app_targets: Rc::default(),
+            hidden_opens_during_grab: Rc::default(),
             plans: Rc::default(),
             opens_during_grab: Rc::default(),
             hidden: Rc::default(),
@@ -94,12 +100,19 @@ impl Capture for FakeCapture {
         self.password_manager_targets.borrow_mut().push(target_pid);
         self.password_manager_windows()
     }
+    fn hidden_app_windows_for(&self, target_pid: Option<u32>) -> Vec<[f64; 4]> {
+        self.hidden_app_targets.borrow_mut().push(target_pid);
+        self.hidden_apps.borrow().clone()
+    }
     fn grab(&mut self, _display: u32, plan: &CapturePlan) -> Result<Frame, String> {
         *self.grabs.borrow_mut() += 1;
         self.plans.borrow_mut().push(plan.clone());
         let opened: Vec<[f64; 4]> = self.opens_during_grab.borrow_mut().drain(..).collect();
         self.password_managers.borrow_mut().extend(opened);
-        let hidden = plan.hidden_after_grab(|| self.password_manager_windows_for(plan.target_pid));
+        let opened: Vec<[f64; 4]> = self.hidden_opens_during_grab.borrow_mut().drain(..).collect();
+        self.hidden_apps.borrow_mut().extend(opened);
+        let mut hidden = plan.hidden_after_grab(|| self.password_manager_windows_for(plan.target_pid));
+        hidden.extend(self.hidden_app_windows_for(plan.target_pid));
         self.hidden.borrow_mut().push(hidden);
         // The fixture stands in for whatever the plan allows; Private-mode
         // frames report the owner the test set.
@@ -249,6 +262,9 @@ pub struct FakeHandles {
     pub alive: Rc<RefCell<HashMap<u32, u64>>>,
     pub password_managers: Rc<RefCell<Vec<[f64; 4]>>>,
     pub password_manager_targets: Rc<RefCell<Vec<Option<u32>>>>,
+    pub hidden_apps: Rc<RefCell<Vec<[f64; 4]>>>,
+    pub hidden_app_targets: Rc<RefCell<Vec<Option<u32>>>>,
+    pub hidden_opens_during_grab: Rc<RefCell<Vec<[f64; 4]>>>,
     pub plans: Rc<RefCell<Vec<CapturePlan>>>,
     pub opens_during_grab: Rc<RefCell<Vec<[f64; 4]>>>,
     pub hidden: Rc<RefCell<Vec<Vec<[f64; 4]>>>>,
@@ -287,6 +303,9 @@ pub fn backends(target: Option<TargetBinding>) -> (Backends, FakeHandles) {
         alive: probe.alive.clone(),
         password_managers: capture.password_managers.clone(),
         password_manager_targets: capture.password_manager_targets.clone(),
+        hidden_apps: capture.hidden_apps.clone(),
+        hidden_app_targets: capture.hidden_app_targets.clone(),
+        hidden_opens_during_grab: capture.hidden_opens_during_grab.clone(),
         plans: capture.plans.clone(),
         opens_during_grab: capture.opens_during_grab.clone(),
         hidden: capture.hidden.clone(),

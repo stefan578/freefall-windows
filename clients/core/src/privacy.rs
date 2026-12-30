@@ -141,6 +141,23 @@ pub fn is_password_manager(exe: &str, title: &str) -> bool {
         .any(|(owner, t)| app.starts_with(owner) && title == *t)
 }
 
+/// Explicit capture exclusions match a process file/stem or a window-title
+/// substring, case-insensitively. Empty patterns never match every window.
+pub fn is_hidden_app(exe: &str, title: &str, patterns: &[String]) -> bool {
+    let file = exe.rsplit(['/', '\\']).next().unwrap_or(exe).to_lowercase();
+    let stem = file.strip_suffix(".exe").unwrap_or(&file);
+    let title = title.to_lowercase();
+    patterns.iter().any(|pattern| {
+        let pattern = pattern.trim().to_lowercase();
+        if pattern.is_empty() {
+            return false;
+        }
+        let name = pattern.rsplit(['/', '\\']).next().unwrap_or(&pattern);
+        let name = name.strip_suffix(".exe").unwrap_or(name);
+        stem == name || file == pattern || title.contains(&pattern)
+    })
+}
+
 /// The parts of `hide` inside `display`, for the plan.
 pub fn hidden_rects(hide: &[[f64; 4]], display: [f64; 4]) -> Vec<[f64; 4]> {
     hide.iter().filter_map(|r| intersect(*r, display)).collect()
@@ -674,6 +691,16 @@ pub fn frontmost_for_wire(frontmost: Option<TargetBinding>, scope: &CaptureScope
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn configured_hidden_apps_match_process_names_or_titles_without_blank_wildcards() {
+        let patterns = vec![" BitWarden.EXE ".into(), "private document".into(), String::new()];
+        assert!(is_hidden_app(r"C:\Apps\BITWARDEN.exe", "Vault", &patterns));
+        assert!(is_hidden_app("editor.exe", "Private Document - Editor", &patterns));
+        assert!(!is_hidden_app("bitwarden-helper.exe", "Public", &patterns));
+        assert!(!is_hidden_app("editor.exe", "Public document", &patterns));
+        assert!(!is_hidden_app("editor.exe", "Anything", &[" ".into()]));
+    }
 
     const APP: TargetBinding = TargetBinding {
         pid: 42,
