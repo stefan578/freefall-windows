@@ -1900,10 +1900,14 @@ impl FreefallApp {
         });
         ui.add_space(20.0);
 
-        // Advanced: everything else, collapsed by default so a 5-year-old never sees it.
-        ui.collapsing("Advanced: other providers (API keys, URLs)", |ui| {
-            ui.label("Pick a provider, add its key, then save.");
+        // Advanced: other providers, collapsed by default so a 5-year-old never sees it.
+        ui.collapsing("Advanced: add another provider", |ui| {
+            ui.label("Pick a provider, paste its API key, then save.");
             ui.add_space(8.0);
+
+            // Provider preset buttons — each one pre-fills the URL and auth style.
+            theme::section_title(ui, "Choose a provider");
+            ui.add_space(6.0);
             egui::Grid::new("advanced_presets")
                 .num_columns(2)
                 .spacing([10.0, 8.0])
@@ -1926,65 +1930,47 @@ impl FreefallApp {
                     }
                 });
             ui.add_space(12.0);
-            ui.separator();
-            ui.add_space(8.0);
-            theme::section_title(ui, "Provider details");
-            ui.horizontal(|ui| {
-                ui.label("Vendor");
-                ui.text_edit_singleline(&mut self.setup_vendor);
-            });
-            ui.end_row();
-            ui.horizontal(|ui| {
-                ui.label("Model (blank = default)");
-                ui.text_edit_singleline(&mut self.setup_model);
-            });
-            ui.end_row();
-            ui.horizontal(|ui| {
-                ui.label("Base URL");
-                ui.text_edit_singleline(&mut self.endpoint_value);
-            });
-            ui.end_row();
-            ui.horizontal(|ui| {
-                ui.label("Key env var");
-                ui.text_edit_singleline(&mut self.endpoint_key_env);
-                ui.checkbox(&mut self.endpoint_require_key, "Require key");
-            });
-            ui.end_row();
-            ui.horizontal(|ui| {
-                ui.label("Vendor");
-                ui.text_edit_singleline(&mut self.key_vendor);
-            });
-            ui.end_row();
-            let key_edit = egui::TextEdit::singleline(&mut self.key_value)
-                .id(egui::Id::unique("setup-api-key"))
-                .password(!self.show_key)
-                .hint_text(if self.show_key {
-                    "Paste or type a key"
-                } else {
-                    "••••••••"
-                })
-                .desired_width(f32::INFINITY);
-            ui.add(key_edit);
-            ui.end_row();
-            ui.horizontal(|ui| {
-                if ui
-                    .button(if self.show_key { "Hide" } else { "Show" })
-                    .clicked()
-                {
-                    self.show_key = !self.show_key;
-                }
-                if ui.add(theme::secondary_button("Paste")).clicked() {
-                    self.paste_api_key();
-                }
-                if ui.add(theme::primary_button("Save key")).clicked() {
-                    self.save_api_key();
-                }
-                if ui.add(theme::danger_button("Remove saved key")).clicked() {
-                    self.remove_api_key();
-                }
-            });
-            ui.end_row();
-            ui.add_space(8.0);
+
+            // Single API key field for the chosen provider.
+            let chosen_ready = setup_ready_vendor(&self.config, &self.setup_vendor);
+            let needs_key = !chosen_ready
+                && !self.setup_vendor.is_empty()
+                && self.setup_vendor != "codex"
+                && self.setup_vendor != "fake";
+            if needs_key {
+                theme::section_title(ui, "API key");
+                ui.add_space(6.0);
+                let key_edit = egui::TextEdit::singleline(&mut self.key_value)
+                    .id(egui::Id::unique("setup-api-key"))
+                    .password(!self.show_key)
+                    .hint_text(if self.show_key {
+                        "Paste or type your API key"
+                    } else {
+                        "••••••••"
+                    })
+                    .desired_width(f32::INFINITY);
+                ui.add(key_edit);
+                ui.add_space(6.0);
+                ui.horizontal(|ui| {
+                    if ui
+                        .button(if self.show_key { "Hide" } else { "Show" })
+                        .clicked()
+                    {
+                        self.show_key = !self.show_key;
+                    }
+                    if ui.add(theme::secondary_button("Paste")).clicked() {
+                        self.paste_api_key();
+                    }
+                    if ui.add(theme::primary_button("Save key")).clicked() {
+                        self.save_api_key();
+                    }
+                    if ui.add(theme::danger_button("Remove saved key")).clicked() {
+                        self.remove_api_key();
+                    }
+                });
+                ui.add_space(8.0);
+            }
+
             ui.horizontal(|ui| {
                 if ui.add(theme::primary_button("Save setup")).clicked() {
                     self.save_setup();
